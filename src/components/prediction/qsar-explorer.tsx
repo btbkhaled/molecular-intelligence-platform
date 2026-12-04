@@ -148,6 +148,7 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
           classificationFeatures,
           model.features.descriptors,
           model.features.morgan.nBits,
+          model.classification.feature_means,
         );
 
         setResult({
@@ -485,9 +486,9 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm">Why this prediction?</CardTitle>
                   <CardDescription>
-                    Contribution = coefficient × feature value for the
-                    classification model. Positive values push toward active;
-                    negative values push toward inactive.
+                    Linear SHAP: coefficient × (feature value − training mean)
+                    for the classification model. Positive values push toward
+                    active; negative values push toward inactive.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-6 lg:grid-cols-2">

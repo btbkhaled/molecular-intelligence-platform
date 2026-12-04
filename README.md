@@ -42,7 +42,7 @@ molecules**, **2,432 Murcko scaffolds**, **807 assays** and **643 documents**.
 | **Benchmark Center** | Scaffolded | Real dataset audit; model metrics appear only after the S5 gate |
 | **QSAR Engine** | Live baseline | EGFR pIC50 regression + active probability; logistic + ridge, scaffold-validated |
 | **ADMET Engine** | In progress | TDC endpoint audit, endpoint-specific models planned |
-| **Explainability** | Planned | SHAP, fingerprint attribution, applicability domain, uncertainty |
+| **Explainability** | Live (linear) | Exact linear SHAP, global descriptor/bit importance; local contributions in QSAR |
 | **Candidate Ranking** | Planned | Configurable multi-criteria prioritization |
 
 The baseline metrics shown in the app are measured. Empty table cells mean "not
@@ -256,7 +256,7 @@ public/                  # WASM, demo data, model artifacts
 | S5 | Baseline live | Full QSAR classification + regression benchmark |
 | S6 | Planned | External validation + model cards |
 | S7–S8 | Planned | ADMET endpoints |
-| S9 | Planned | SHAP + applicability domain + uncertainty |
+| S9 | Linear SHAP live | TreeSHAP, bit→substructure mapping, uncertainty |
 | S10 | Planned | Candidate ranking |
 | S11 | Planned | Reports + benchmark center |
 | S12 | Planned | Hardening + Vercel release |
@@ -283,6 +283,8 @@ are deliberately out of scope for V1.
 - ADMET models are not yet trained; no ADMET result is displayed.
 - The live QSAR model is a linear baseline; tree ensembles, graph models and a
   fuller calibration study remain scheduled for S5–S6.
+- Explainability is exact for the linear baseline but does not yet include
+  TreeSHAP or fingerprint-bit-to-substructure mapping.
 - The platform is not a medical device and must not be used for clinical
   decisions.
 

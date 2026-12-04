@@ -53,6 +53,25 @@ in-domain threshold is the 5th percentile of the training-set nearest-neighbour
 similarity (0.579); the out-of-domain threshold is
 the 1st percentile (0.333).
 
+## Global explanation (linear SHAP)
+
+The expected calibrated probability on the training distribution is
+0.896. Mean absolute SHAP values across the training set:
+
+| Descriptor | Mean absolute SHAP |
+|---|---:|
+| H-bond acceptors | 0.851 |
+| cLogP | 0.384 |
+| Fraction Csp3 | 0.365 |
+| Aromatic rings | 0.277 |
+| Heteroatoms | 0.265 |
+| Heavy atoms | 0.255 |
+
+Top Morgan bits: bit 1367 (0.692), bit 489 (0.500), bit 1088 (0.489), bit 699 (0.437), bit 228 (0.419), bit 790 (0.417).
+
+Bit-to-substructure mapping and TreeSHAP for tree ensembles are scheduled for
+S9.
+
 ## Limitations
 
 - Ligand-based model; no protein structure, ATP concentration or binding mode.

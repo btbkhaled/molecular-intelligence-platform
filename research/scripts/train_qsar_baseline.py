@@ -447,6 +447,51 @@ def main() -> None:
     test_scores = classifier.decision_function(X_cls_test)
     test_prob = np.asarray(sigmoid(platt_a * test_scores + platt_b))
 
+    # Linear SHAP: for a linear model, the exact contribution of feature j is
+    # coef_j * (x_j - E[x_j]). The expected value is computed on the training
+    # split only. Descriptor features are already scaled (mean 0).
+    classification_coefficients = classifier.coef_[0]
+    feature_means = np.concatenate(
+        [
+            morgan_all[cls_train].mean(axis=0),
+            np.zeros(len(DESCRIPTOR_SPECS), dtype=np.float64),
+        ]
+    )
+    centered_train = X_cls_train - feature_means
+    mean_abs_contribution = np.mean(
+        np.abs(centered_train * classification_coefficients), axis=0
+    )
+    base_logit = float(
+        classifier.intercept_[0] + np.dot(classification_coefficients, feature_means)
+    )
+    base_probability = float(sigmoid(platt_a * base_logit + platt_b))
+
+    descriptor_importance = sorted(
+        [
+            {
+                "key": spec["key"],
+                "label": spec["label"],
+                "mean_abs_shap": float(
+                    mean_abs_contribution[MORGAN_BITS + index]
+                ),
+            }
+            for index, spec in enumerate(DESCRIPTOR_SPECS)
+        ],
+        key=lambda item: item["mean_abs_shap"],
+        reverse=True,
+    )
+    bit_importance = sorted(
+        [
+            {
+                "bit": int(index),
+                "mean_abs_shap": float(mean_abs_contribution[index]),
+            }
+            for index in range(MORGAN_BITS)
+        ],
+        key=lambda item: item["mean_abs_shap"],
+        reverse=True,
+    )[:20]
+
     cls_metrics = {
         "scaffold": {
             "decision_threshold": float(decision_threshold),
@@ -605,6 +650,13 @@ def main() -> None:
             "intercept": float(classifier.intercept_[0]),
             "calibration": {"a": platt_a, "b": platt_b},
             "decision_threshold": float(decision_threshold),
+            "feature_means": feature_means.tolist(),
+            "base_logit": base_logit,
+            "base_probability": base_probability,
+            "global_importance": {
+                "descriptors": descriptor_importance,
+                "morgan_bits": bit_importance,
+            },
             "metrics": cls_metrics,
             "training": {
                 "n_features": int(X_cls_train.shape[1]),
@@ -651,6 +703,9 @@ def main() -> None:
         "classification": model_payload["classification"]["metrics"],
         "regression": model_payload["regression"]["metrics"],
         "applicability_domain": model_payload["applicability_domain"],
+        "decision_threshold": model_payload["classification"]["decision_threshold"],
+        "base_probability": model_payload["classification"]["base_probability"],
+        "global_importance": model_payload["classification"]["global_importance"],
     }
     (REPORTS_DIR / "qsar_baseline.json").write_text(
         json.dumps(benchmark_payload, indent=2),
@@ -717,6 +772,20 @@ Maximum Morgan Tanimoto similarity to the classification training set. The
 in-domain threshold is the 5th percentile of the training-set nearest-neighbour
 similarity ({ad["in_domain_threshold"]:.3f}); the out-of-domain threshold is
 the 1st percentile ({ad["out_domain_threshold"]:.3f}).
+
+## Global explanation (linear SHAP)
+
+The expected calibrated probability on the training distribution is
+{base_probability:.3f}. Mean absolute SHAP values across the training set:
+
+| Descriptor | Mean absolute SHAP |
+|---|---:|
+{chr(10).join(f"| {item['label']} | {item['mean_abs_shap']:.3f} |" for item in descriptor_importance[:6])}
+
+Top Morgan bits: {", ".join(f"bit {item['bit']} ({item['mean_abs_shap']:.3f})" for item in bit_importance[:6])}.
+
+Bit-to-substructure mapping and TreeSHAP for tree ensembles are scheduled for
+S9.
 
 ## Limitations
 

@@ -2,7 +2,7 @@
   "model": {
     "name": "EGFR QSAR baseline",
     "version": "0.1.0-baseline",
-    "trained_at": "2026-12-04T19:50:41.692425+00:00",
+    "trained_at": "2026-12-04T19:52:46.138280+00:00",
     "dataset": "ChEMBL_37",
     "target": "CHEMBL203",
     "endpoint": "pIC50",
@@ -149,5 +149,153 @@
     "training_fingerprints": "/models/egfr/training_fingerprints.bin",
     "count": 4929,
     "n_bits": 2048
+  },
+  "decision_threshold": 0.8245971822757894,
+  "base_probability": 0.8958096997030708,
+  "global_importance": {
+    "descriptors": [
+      {
+        "key": "lipinskiHBA",
+        "label": "H-bond acceptors",
+        "mean_abs_shap": 0.8505940766471572
+      },
+      {
+        "key": "CrippenClogP",
+        "label": "cLogP",
+        "mean_abs_shap": 0.38352318901274723
+      },
+      {
+        "key": "FractionCSP3",
+        "label": "Fraction Csp3",
+        "mean_abs_shap": 0.3646091301810896
+      },
+      {
+        "key": "NumAromaticRings",
+        "label": "Aromatic rings",
+        "mean_abs_shap": 0.27674194300260496
+      },
+      {
+        "key": "NumHeteroatoms",
+        "label": "Heteroatoms",
+        "mean_abs_shap": 0.26475625117336515
+      },
+      {
+        "key": "NumHeavyAtoms",
+        "label": "Heavy atoms",
+        "mean_abs_shap": 0.2554929880513974
+      },
+      {
+        "key": "amw",
+        "label": "Molecular weight",
+        "mean_abs_shap": 0.2143425791738123
+      },
+      {
+        "key": "NumRotatableBonds",
+        "label": "Rotatable bonds",
+        "mean_abs_shap": 0.08184512418822236
+      },
+      {
+        "key": "lipinskiHBD",
+        "label": "H-bond donors",
+        "mean_abs_shap": 0.05995090188091819
+      },
+      {
+        "key": "NumRings",
+        "label": "Rings",
+        "mean_abs_shap": 0.05423842907328808
+      },
+      {
+        "key": "labuteASA",
+        "label": "Labute ASA",
+        "mean_abs_shap": 0.016718538352966068
+      },
+      {
+        "key": "tpsa",
+        "label": "TPSA",
+        "mean_abs_shap": 0.010211620665571111
+      }
+    ],
+    "morgan_bits": [
+      {
+        "bit": 1367,
+        "mean_abs_shap": 0.6919080335551613
+      },
+      {
+        "bit": 489,
+        "mean_abs_shap": 0.4998815254529985
+      },
+      {
+        "bit": 1088,
+        "mean_abs_shap": 0.48855952838774974
+      },
+      {
+        "bit": 699,
+        "mean_abs_shap": 0.43663063370181326
+      },
+      {
+        "bit": 228,
+        "mean_abs_shap": 0.4191597790156792
+      },
+      {
+        "bit": 790,
+        "mean_abs_shap": 0.41660435787564093
+      },
+      {
+        "bit": 458,
+        "mean_abs_shap": 0.3878424261258176
+      },
+      {
+        "bit": 1325,
+        "mean_abs_shap": 0.3797701777827185
+      },
+      {
+        "bit": 708,
+        "mean_abs_shap": 0.37353675678418957
+      },
+      {
+        "bit": 1588,
+        "mean_abs_shap": 0.36532151114132494
+      },
+      {
+        "bit": 695,
+        "mean_abs_shap": 0.30345423179898195
+      },
+      {
+        "bit": 935,
+        "mean_abs_shap": 0.29357099287275534
+      },
+      {
+        "bit": 1145,
+        "mean_abs_shap": 0.292111078974699
+      },
+      {
+        "bit": 843,
+        "mean_abs_shap": 0.28906155796044136
+      },
+      {
+        "bit": 1984,
+        "mean_abs_shap": 0.27649812687714637
+      },
+      {
+        "bit": 1970,
+        "mean_abs_shap": 0.27643703567342764
+      },
+      {
+        "bit": 361,
+        "mean_abs_shap": 0.2728092041071643
+      },
+      {
+        "bit": 694,
+        "mean_abs_shap": 0.26025887459621055
+      },
+      {
+        "bit": 1114,
+        "mean_abs_shap": 0.2591463890844375
+      },
+      {
+        "bit": 690,
+        "mean_abs_shap": 0.2431972181495809
+      }
+    ]
   }
 }

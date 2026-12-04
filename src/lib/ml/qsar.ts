@@ -72,6 +72,13 @@ export type QsarModel = {
     intercept: number;
     calibration: { a: number; b: number };
     decision_threshold: number;
+    feature_means: number[];
+    base_logit: number;
+    base_probability: number;
+    global_importance: {
+      descriptors: { key: string; label: string; mean_abs_shap: number }[];
+      morgan_bits: { bit: number; mean_abs_shap: number }[];
+    };
     metrics: {
       scaffold: SplitMetrics<ClassificationMetrics>;
       random: SplitMetrics<ClassificationMetrics>;
@@ -268,16 +275,18 @@ export function topContributions(
   features: Float32Array,
   descriptorSpecs: DescriptorSpec[],
   nBits: number,
+  featureMeans?: number[],
   top = 6,
 ): { descriptors: Contribution[]; bits: Contribution[] } {
   const descriptorContributions: Contribution[] = descriptorSpecs.map((spec, index) => {
     const featureIndex = nBits + index;
     const value = features[featureIndex] ?? 0;
+    const mean = featureMeans?.[featureIndex] ?? 0;
     return {
       index: featureIndex,
       label: spec.label,
       value,
-      contribution: (coefficients[featureIndex] ?? 0) * value,
+      contribution: (coefficients[featureIndex] ?? 0) * (value - mean),
       kind: "descriptor",
     };
   });
@@ -285,9 +294,9 @@ export function topContributions(
   const bitContributions: Contribution[] = [];
   for (let index = 0; index < nBits; index += 1) {
     const value = features[index] ?? 0;
-    if (value === 0) continue;
-    const contribution = (coefficients[index] ?? 0) * value;
-    if (contribution === 0) continue;
+    const mean = featureMeans?.[index] ?? 0;
+    const contribution = (coefficients[index] ?? 0) * (value - mean);
+    if (Math.abs(contribution) < 1e-9) continue;
     bitContributions.push({
       index,
       label: `Morgan bit ${index}`,

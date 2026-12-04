@@ -70,7 +70,7 @@ export const navSections: NavSection[] = [
         href: "/explainability",
         icon: BrainCircuit,
         description: "SHAP, fingerprint attribution and uncertainty.",
-        status: "planned",
+        status: "ready",
       },
     ],
   },

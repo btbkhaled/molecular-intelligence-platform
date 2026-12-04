@@ -51,6 +51,24 @@ describe("QSAR feature pipeline", () => {
     expect(result.bits[0].label).toBe("Morgan bit 2");
     expect(result.bits[0].contribution).toBeCloseTo(3);
   });
+
+  it("centers contributions on the training feature means", () => {
+    const result = topContributions(
+      [1, 2, 3, 4, 5, 6],
+      new Float32Array([1, 0, 1, 0, 0.5, -0.5]),
+      [
+        { key: "a", label: "A", unit: "", digits: 2 },
+        { key: "b", label: "B", unit: "", digits: 2 },
+      ],
+      4,
+      [0.5, 0.5, 0, 0, 0, 0],
+    );
+
+    expect(result.bits[0].label).toBe("Morgan bit 2");
+    expect(result.bits[0].contribution).toBeCloseTo(3);
+    expect(result.bits[1].label).toBe("Morgan bit 1");
+    expect(result.bits[1].contribution).toBeCloseTo(-1);
+  });
 });
 
 describe("applicability domain", () => {

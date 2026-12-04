@@ -124,9 +124,9 @@ const statusRows = [
   },
   {
     module: "Explainability",
-    status: "Planned",
-    variant: "outline" as const,
-    evidence: "SHAP · applicability domain · uncertainty",
+    status: "Live global",
+    variant: "success" as const,
+    evidence: "Linear SHAP · descriptor/bit importance · local views in QSAR",
   },
   {
     module: "Candidate Ranking",
