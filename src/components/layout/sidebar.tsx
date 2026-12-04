@@ -115,10 +115,10 @@ export function Sidebar({
             <span className="font-mono text-[10px] text-muted-foreground">v0.1.0</span>
           </div>
           <div className="mt-3 flex items-center justify-between text-[10px] text-muted-foreground">
-            <span>S1 · GO decision</span>
+            <span>S1 · GO · QSAR baseline</span>
             <span>14 weeks</span>
           </div>
-          <Progress value={12} className="mt-2 h-1" />
+          <Progress value={22} className="mt-2 h-1" />
           <div className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground">
             <CircleDot className="size-3 text-emerald-400" />
             <span>Local-first · Vercel-ready</span>

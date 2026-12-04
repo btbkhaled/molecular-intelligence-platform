@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, ArrowRight, BarChart3, Database, FlaskConical, GitCompareArrows, Target } from "lucide-react";
+import { Activity, ArrowRight, BarChart3, Check, Database, FlaskConical, GitCompareArrows, Target } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+
+import qsarBaseline from "../../../../public/data/qsar_baseline_summary.json";
 
 export const metadata: Metadata = {
   title: "Benchmark Center",
@@ -13,13 +15,21 @@ export const metadata: Metadata = {
     "Model comparisons, validation splits, calibration and dataset audits for the Molecular Intelligence Platform.",
 };
 
+const baselineClassification = qsarBaseline.classification.scaffold.test;
+const baselineRegression = qsarBaseline.regression.scaffold.test;
+
 const qsarRows = [
-  { model: "Dummy classifier", role: "Minimum baseline" },
-  { model: "Logistic regression", role: "Linear baseline" },
-  { model: "Random forest", role: "Non-linear baseline" },
-  { model: "XGBoost", role: "Gradient boosting" },
-  { model: "LightGBM", role: "Gradient boosting" },
-  { model: "MLP", role: "Neural baseline" },
+  { model: "Dummy classifier", role: "Minimum baseline", metrics: null, status: "Pending S5" },
+  {
+    model: "Logistic regression",
+    role: "Deployed baseline",
+    metrics: baselineClassification,
+    status: "Measured",
+  },
+  { model: "Random forest", role: "Non-linear baseline", metrics: null, status: "Pending S5" },
+  { model: "XGBoost", role: "Gradient boosting", metrics: null, status: "Pending S5" },
+  { model: "LightGBM", role: "Gradient boosting", metrics: null, status: "Pending S5" },
+  { model: "MLP", role: "Neural baseline", metrics: null, status: "Pending S5" },
 ];
 
 const admetRows = [
@@ -188,6 +198,38 @@ export default function BenchmarksPage() {
         </Card>
       </div>
 
+      <Card className="border-primary/20 bg-primary/5">
+        <CardHeader>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Check className="size-4 text-primary" />
+                Live baseline — logistic regression + ridge
+              </CardTitle>
+              <CardDescription>
+                Measured on the scaffold test set ({baselineClassification.n} molecules,{" "}
+                {(baselineClassification.prevalence * 100).toFixed(1)}% active). These are
+                real numbers from the exported model artifact.
+              </CardDescription>
+            </div>
+            <Badge variant="success" className="w-fit gap-1.5">
+              <Check className="size-3" />
+              Measured
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+          <SmallMetric label="ROC-AUC" value={baselineClassification.roc_auc} />
+          <SmallMetric label="PR-AUC" value={baselineClassification.pr_auc} />
+          <SmallMetric label="MCC" value={baselineClassification.mcc} />
+          <SmallMetric label="Brier" value={baselineClassification.brier} />
+          <SmallMetric label="MAE (pIC50)" value={baselineRegression.mae} />
+          <SmallMetric label="RMSE (pIC50)" value={baselineRegression.rmse} />
+          <SmallMetric label="R²" value={baselineRegression.r2} />
+          <SmallMetric label="Spearman" value={baselineRegression.spearman} />
+        </CardContent>
+      </Card>
+
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="bg-card/60">
           <CardHeader>
@@ -196,8 +238,9 @@ export default function BenchmarksPage() {
               QSAR benchmark matrix
             </CardTitle>
             <CardDescription>
-              Every model will be evaluated on exactly the same splits. Scaffold
-              results are the primary generalization estimate.
+              Logistic regression is the deployed baseline; remaining models are
+              pending S5. Every model will be evaluated on the same splits, with
+              scaffold results as the primary generalization estimate.
             </CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
@@ -217,12 +260,21 @@ export default function BenchmarksPage() {
                   <tr key={row.model} className="border-b border-border/40 last:border-b-0">
                     <td className="py-2.5 pr-4 font-medium text-foreground">{row.model}</td>
                     <td className="py-2.5 pr-4 text-muted-foreground">{row.role}</td>
-                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">—</td>
-                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">—</td>
-                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">—</td>
+                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
+                      {row.metrics ? row.metrics.roc_auc.toFixed(3) : "—"}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
+                      {row.metrics ? row.metrics.pr_auc.toFixed(3) : "—"}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
+                      {row.metrics ? row.metrics.mcc.toFixed(3) : "—"}
+                    </td>
                     <td className="py-2.5">
-                      <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
-                        Pending S5
+                      <Badge
+                        variant={row.status === "Measured" ? "success" : "outline"}
+                        className="px-1.5 py-0 text-[9px]"
+                      >
+                        {row.status}
                       </Badge>
                     </td>
                   </tr>
@@ -276,8 +328,8 @@ export default function BenchmarksPage() {
         <CardContent className="flex flex-col gap-2 p-4 text-[11px] leading-relaxed text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             <span className="font-medium text-amber-600 dark:text-amber-300">No fabricated results.</span>{" "}
-            Tables remain empty until the corresponding gate produces a
-            reproducible benchmark artifact.
+            The baseline row is measured; pending rows remain empty until their
+            gate produces a reproducible benchmark artifact.
           </p>
           <Button asChild size="sm" variant="outline">
             <Link href="/explorer">
@@ -287,6 +339,15 @@ export default function BenchmarksPage() {
           </Button>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+function SmallMetric({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-lg border border-border/50 bg-background/40 px-2.5 py-2">
+      <p className="text-[9px] uppercase tracking-[0.1em] text-muted-foreground/70">{label}</p>
+      <p className="mt-0.5 font-mono text-sm text-foreground">{value.toFixed(3)}</p>
     </div>
   );
 }

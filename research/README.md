@@ -19,7 +19,8 @@ Python server.
 
 ```bash
 cd research
-uv sync
+uv sync              # audit only
+uv sync --extra ml   # training + export
 ```
 
 `uv` uses Python 3.11 or 3.12. RDKit does not currently support Python 3.14,
@@ -65,6 +66,31 @@ The GO/NO-GO criteria for EGFR are:
 | Approved EGFR drugs for external test | ≥ 5 |
 
 If the audit fails, the fallback target is acetylcholinesterase (`CHEMBL220`).
+
+## Deployable QSAR baseline
+
+The first model validates the full Python → TypeScript path:
+
+```bash
+uv sync --extra ml
+uv run python scripts/train_qsar_baseline.py
+```
+
+It trains a logistic regression classifier and a ridge regressor on Morgan
+2048 bits plus 12 RDKit descriptors, using a Murcko scaffold split. The script
+writes:
+
+```text
+public/models/egfr/qsar_baseline.json          # coefficients + feature spec
+public/models/egfr/training_fingerprints.bin   # applicability domain
+public/data/qsar_baseline_summary.json         # benchmark summary
+reports/benchmarks/qsar_baseline.json
+docs/model_cards/qsar_baseline_egfr.md
+```
+
+This is a **baseline**, not the final S5 benchmark. It exists to prove that the
+exported feature specification and ONNX/JSON inference path are coherent before
+adding tree ensembles and graph models.
 
 ## Scientific rules
 

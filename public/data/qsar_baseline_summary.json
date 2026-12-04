@@ -1,0 +1,153 @@
+{
+  "model": {
+    "name": "EGFR QSAR baseline",
+    "version": "0.1.0-baseline",
+    "trained_at": "2026-12-04T19:50:41.692425+00:00",
+    "dataset": "ChEMBL_37",
+    "target": "CHEMBL203",
+    "endpoint": "pIC50",
+    "split": "Murcko scaffold (primary)",
+    "seed": 42,
+    "status": "baseline"
+  },
+  "dataset": {
+    "n_molecules": 6557,
+    "n_scaffolds": 2432,
+    "source": "ChEMBL_37"
+  },
+  "classification": {
+    "scaffold": {
+      "decision_threshold": 0.8245971822757894,
+      "selection_rule": "max specificity subject to validation sensitivity >= 0.70",
+      "validation_sensitivity": 0.7007672634271099,
+      "validation_specificity": 0.6746987951807228,
+      "validation": {
+        "n": 474,
+        "threshold": 0.8245971822757894,
+        "prevalence": 0.8248945147679325,
+        "roc_auc": 0.7796197578035928,
+        "pr_auc": 0.9490955069336303,
+        "mcc": 0.2964092887599274,
+        "f1": 0.791907514450867,
+        "precision": 0.9102990033222591,
+        "recall": 0.7007672634271099,
+        "specificity": 0.6746987951807228,
+        "brier": 0.1259889717566735,
+        "ece": 0.06516855404035429,
+        "confusion_matrix": {
+          "tn": 56,
+          "fp": 27,
+          "fn": 117,
+          "tp": 274
+        }
+      },
+      "test": {
+        "n": 670,
+        "threshold": 0.8245971822757894,
+        "prevalence": 0.8164179104477612,
+        "roc_auc": 0.9090010552756351,
+        "pr_auc": 0.9779993523098701,
+        "mcc": 0.532652678134904,
+        "f1": 0.8494845360824742,
+        "precision": 0.9739952718676123,
+        "recall": 0.753199268738574,
+        "specificity": 0.9105691056910569,
+        "brier": 0.10082785522409982,
+        "ece": 0.08549701161411369,
+        "confusion_matrix": {
+          "tn": 112,
+          "fp": 11,
+          "fn": 135,
+          "tp": 412
+        }
+      },
+      "split": {
+        "n_train": 4929,
+        "n_val": 474,
+        "n_test": 670,
+        "active_train": 4135,
+        "active_val": 391,
+        "active_test": 547
+      }
+    },
+    "random": {
+      "decision_threshold": 0.9488379451118484,
+      "test": {
+        "n": 608,
+        "threshold": 0.9488379451118484,
+        "prevalence": 0.8355263157894737,
+        "roc_auc": 0.9329921259842521,
+        "pr_auc": 0.9828437182715974,
+        "mcc": 0.4735998345298985,
+        "f1": 0.8055878928987195,
+        "precision": 0.9857549857549858,
+        "recall": 0.6811023622047244,
+        "specificity": 0.95,
+        "brier": 0.06608280739127999,
+        "ece": 0.023489261957150172,
+        "confusion_matrix": {
+          "tn": 95,
+          "fp": 5,
+          "fn": 162,
+          "tp": 346
+        }
+      },
+      "split": {
+        "n_train": 4857,
+        "n_val": 608,
+        "n_test": 608,
+        "active_test": 508
+      }
+    }
+  },
+  "regression": {
+    "scaffold": {
+      "validation": {
+        "n": 633,
+        "mae": 0.6576797716365642,
+        "rmse": 0.8574169183051079,
+        "r2": 0.6134679369524474,
+        "pearson": 0.7840205780101328,
+        "spearman": 0.8060547492238688
+      },
+      "test": {
+        "n": 506,
+        "mae": 0.7232665100835176,
+        "rmse": 0.978138851100488,
+        "r2": 0.4513246916282838,
+        "pearson": 0.6858940599143166,
+        "spearman": 0.7058600336366074
+      },
+      "alpha": 10.0,
+      "split": {
+        "n_train": 5418,
+        "n_val": 633,
+        "n_test": 506
+      }
+    },
+    "random": {
+      "test": {
+        "n": 656,
+        "mae": 0.618964519396392,
+        "rmse": 0.8168143772916696,
+        "r2": 0.6239224734226241,
+        "pearson": 0.790297127202558,
+        "spearman": 0.8024076307042879
+      },
+      "split": {
+        "n_train": 5245,
+        "n_test": 656
+      }
+    }
+  },
+  "applicability_domain": {
+    "method": "max_morgan_tanimoto",
+    "sample_size": 500,
+    "in_domain_threshold": 0.5787037014961243,
+    "out_domain_threshold": 0.33326923847198486,
+    "median_max_similarity": 0.8369318246841431,
+    "training_fingerprints": "/models/egfr/training_fingerprints.bin",
+    "count": 4929,
+    "n_bits": 2048
+  }
+}

@@ -40,12 +40,13 @@ molecules**, **2,432 Murcko scaffolds**, **807 assays** and **643 documents**.
 | **Similarity Search** | Live | Morgan 2048 fingerprints, Tanimoto ranking, structural neighbours in a demo library |
 | **Scientific protocol** | Live | Endpoint definition, splits, metrics, applicability domain, limitations |
 | **Benchmark Center** | Scaffolded | Real dataset audit; model metrics appear only after the S5 gate |
-| **QSAR Engine** | In progress | EGFR pIC50 classification and regression, scaffolding prepared |
+| **QSAR Engine** | Live baseline | EGFR pIC50 regression + active probability; logistic + ridge, scaffold-validated |
 | **ADMET Engine** | In progress | TDC endpoint audit, endpoint-specific models planned |
 | **Explainability** | Planned | SHAP, fingerprint attribution, applicability domain, uncertainty |
 | **Candidate Ranking** | Planned | Configurable multi-criteria prioritization |
 
-No benchmark number is invented. Empty table cells mean "not measured yet".
+The baseline metrics shown in the app are measured. Empty table cells mean "not
+measured yet".
 
 ---
 
@@ -74,6 +75,47 @@ uv run python scripts/audit_targets.py --target CHEMBL203
 ```
 
 Artifacts are written to `research/artifacts/audit/egfr/`.
+
+---
+
+## Live QSAR baseline
+
+The TypeScript inference path is live. A Python baseline was trained and
+exported to a JSON artifact consumed by the browser:
+
+- **Classification:** logistic regression on Morgan 2048 bits + 12 RDKit
+  descriptors, balanced class weights, Platt calibration.
+- **Regression:** ridge regression on the same features.
+- **Split:** Murcko scaffold 80/10/10 (primary), random split reported
+  separately.
+- **Preprocessing:** descriptor scalers fitted on the training split only.
+
+| Task | Metric | Scaffold test |
+|---|---|---:|
+| Classification | ROC-AUC | 0.909 |
+| Classification | PR-AUC | 0.978 |
+| Classification | MCC | 0.533 |
+| Classification | Recall / specificity @ 0.82 | 0.753 / 0.911 |
+| Classification | Brier / ECE | 0.101 / 0.085 |
+| Regression | MAE / RMSE (pIC50) | 0.723 / 0.978 |
+| Regression | R² / Spearman | 0.451 / 0.706 |
+
+These are **baseline** numbers, not the final S5 benchmark. They validate the
+end-to-end path: Python training → exported coefficients → RDKit.js features →
+TypeScript inference → applicability domain. At the default 0.5 threshold the
+model was poorly specific (17.1%); the deployed screening threshold is 0.82,
+selected on validation as the highest specificity with sensitivity ≥ 70%. The
+calibrated probability and the applicability domain must be read together.
+
+Read the model card: [`docs/model_cards/qsar_baseline_egfr.md`](docs/model_cards/qsar_baseline_egfr.md).
+
+Reproduce:
+
+```bash
+cd research
+uv sync --extra ml
+uv run python scripts/train_qsar_baseline.py
+```
 
 ---
 
@@ -196,8 +238,8 @@ public/                  # WASM, demo data, model artifacts
    transformations on training data only; never tune on test.
 4. **Applicability domain and uncertainty are visible.** A prediction without a
    domain flag is an incomplete prediction.
-5. **No fabricated metrics.** The Benchmark Center stays empty until an
-   artifact exists.
+5. **No fabricated metrics.** Measured baseline numbers are shown; pending
+   cells remain empty until an artifact exists.
 6. **Predictions are hypotheses.** A model probability is not a clinical
    probability of success.
 
@@ -211,7 +253,7 @@ public/                  # WASM, demo data, model artifacts
 | S2 | Next | ChEMBL ingestion + dataset v1 |
 | S3 | Planned | Standardization + deduplication |
 | S4 | Planned | Descriptors, fingerprints, similarity engine |
-| S5 | Planned | QSAR classification + regression benchmark |
+| S5 | Baseline live | Full QSAR classification + regression benchmark |
 | S6 | Planned | External validation + model cards |
 | S7–S8 | Planned | ADMET endpoints |
 | S9 | Planned | SHAP + applicability domain + uncertainty |
@@ -233,10 +275,14 @@ are deliberately out of scope for V1.
   inconsistently reported.
 - The dataset is dominated by a few kinase-inhibitor chemotypes.
 - Classification is imbalanced: 5,073 active vs 1,000 inactive at the frozen
-  thresholds.
+  thresholds. The default 0.5 threshold was poorly specific (17.1%); the
+  deployed screening threshold of 0.82 gives 75.3% recall and 91.1%
+  specificity on the scaffold test set.
 - The external test set contains six approved drugs; it is a case study, not a
   precise estimate of prospective performance.
 - ADMET models are not yet trained; no ADMET result is displayed.
+- The live QSAR model is a linear baseline; tree ensembles, graph models and a
+  fuller calibration study remain scheduled for S5–S6.
 - The platform is not a medical device and must not be used for clinical
   decisions.
 

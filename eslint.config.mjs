@@ -12,6 +12,16 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local scientific artifacts and environments:
+    "node_modules/**",
+    "research/.venv/**",
+    "research/artifacts/**",
+    "public/models/**",
+    "public/rdkit/**",
+    "data/**",
+    "reports/**",
+    "coverage/**",
+    ".vercel/**",
   ]),
 ]);
 

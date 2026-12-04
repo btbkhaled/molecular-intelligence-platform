@@ -112,9 +112,9 @@ const statusRows = [
   },
   {
     module: "QSAR Engine",
-    status: "In progress",
-    variant: "warning" as const,
-    evidence: "S1 GO · training starts in S5",
+    status: "Live baseline",
+    variant: "success" as const,
+    evidence: "Logistic + Ridge · scaffold test · full benchmark pending S5",
   },
   {
     module: "ADMET Engine",

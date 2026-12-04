@@ -51,6 +51,29 @@ research/artifacts/audit/egfr/
 The audit records the ChEMBL release, retrieval timestamp, filters and counts.
 Changing a filter requires a new dataset version.
 
+## QSAR baseline
+
+```bash
+cd research
+uv sync --extra ml
+uv run python scripts/train_qsar_baseline.py
+```
+
+Artifacts:
+
+```text
+public/models/egfr/qsar_baseline.json
+public/models/egfr/training_fingerprints.bin
+public/data/qsar_baseline_summary.json
+reports/benchmarks/qsar_baseline.json
+docs/model_cards/qsar_baseline_egfr.md
+```
+
+The training script is deterministic for the frozen dataset and seed. The
+descriptor scalers are fitted on the training split only. The applicability
+domain is computed from the classification training fingerprints, because the
+classifier drives the deployed activity call.
+
 ## Model experiments (planned)
 
 Every model run will record:

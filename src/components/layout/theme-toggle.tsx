@@ -8,7 +8,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme !== "light";
 
   return (
     <Tooltip>
@@ -18,12 +17,13 @@ export function ThemeToggle() {
           variant="outline"
           size="icon"
           aria-label="Toggle theme"
-          onClick={() => setTheme(isDark ? "light" : "dark")}
+          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
         >
-          {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          <Sun className="hidden size-4 dark:block" />
+          <Moon className="size-4 dark:hidden" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{isDark ? "Switch to light mode" : "Switch to dark mode"}</TooltipContent>
+      <TooltipContent>Toggle theme</TooltipContent>
     </Tooltip>
   );
 }

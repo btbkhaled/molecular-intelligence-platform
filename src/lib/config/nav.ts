@@ -51,7 +51,7 @@ export const navSections: NavSection[] = [
         href: "/qsar",
         icon: Target,
         description: "EGFR activity prediction with applicability domain.",
-        status: "progress",
+        status: "ready",
       },
       {
         label: "ADMET",
