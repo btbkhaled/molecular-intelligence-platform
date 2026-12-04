@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this platform or its artifacts, please cite the project and the underlying data sources."
+title: "Molecular Intelligence Platform"
+abstract: "An end-to-end computational drug discovery platform integrating cheminformatics, QSAR, ADMET prediction, molecular similarity and explainable AI."
+type: software
+authors:
+  - name: "Molecular Intelligence Platform contributors"
+version: 0.1.0
+date-released: 2026-12-04
+license: MIT
+keywords:
+  - drug-discovery
+  - cheminformatics
+  - QSAR
+  - ADMET
+  - explainable-AI
+  - RDKit
+  - machine-learning
