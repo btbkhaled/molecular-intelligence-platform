@@ -448,6 +448,10 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                       </div>
                     </div>
                     <AdNotice status={result.ad.status} />
+                    <p className="text-[9px] leading-relaxed text-muted-foreground/70">
+                      Molecules present in the training set have a maximum
+                      similarity of 1.000 by construction.
+                    </p>
                   </CardContent>
                 </Card>
 
