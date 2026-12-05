@@ -15,6 +15,8 @@
   stability, CSV and HTML exports.
 - Report center, scientific report, model cards, data cards, Docker image and CI
   workflow.
+- Marketing kit: production screenshot gallery, launch/social card, LinkedIn and
+  X copy, portfolio blurbs and a 90-second demo script.
 
 ## v0.2.0 — 2026-12-05
 
