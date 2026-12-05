@@ -14,8 +14,8 @@
     "format": "prettier --write .",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "copy:wasm": "node scripts/copy-wasm.mjs",
-    "deploy:preview": "pnpm dlx vercel@latest deploy --temporary --yes --project molecular-intelligence-platform --create-if-missing",
-    "deploy:prod": "pnpm dlx vercel@latest deploy --prod",
+    "deploy:preview": "pnpm dlx vercel@latest deploy --yes --project molecular-intelligence-platform --create-if-missing",
+    "deploy:prod": "pnpm dlx vercel@latest deploy --prod --yes --project molecular-intelligence-platform --create-if-missing",
     "postinstall": "node scripts/copy-wasm.mjs && node scripts/copy-ort.mjs"
   },
   "dependencies": {

@@ -285,19 +285,15 @@ pnpm copy:wasm   # refresh the RDKit WASM asset from node_modules
 The RDKit WASM binary is copied from `node_modules` by the `postinstall` hook
 and is intentionally gitignored. Vercel runs the same hook during deployment.
 
-### Vercel preview
+### Vercel preview / production
 
-```bash
-pnpm deploy:preview
-```
-
-This creates an anonymous temporary deployment and prints a claim URL. The
-preview has been verified end-to-end (landing, Explorer, QSAR inference,
-Explainability). For production:
+The app passed an anonymous temporary Vercel preview end-to-end (landing,
+Explorer, QSAR inference, Explainability). Anonymous temporary deployments are
+limited now; authenticate once, then deploy:
 
 ```bash
 pnpm dlx vercel@latest login
-pnpm dlx vercel@latest link
+pnpm deploy:preview
 pnpm deploy:prod
 ```
 

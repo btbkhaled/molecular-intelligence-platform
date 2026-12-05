@@ -1,22 +1,21 @@
 # Deployment
 
-## Vercel preview without login
+## Vercel preview
 
-Vercel CLI supports anonymous temporary deployments:
+An anonymous temporary deployment was used during development and verified
+end-to-end. Anonymous temporary deployments are limited and now require a
+Vercel account.
 
 ```bash
+pnpm dlx vercel@latest login
 pnpm deploy:preview
 ```
 
-or directly:
+For production:
 
 ```bash
-pnpm dlx vercel@latest deploy --temporary --yes \
-  --project molecular-intelligence-platform --create-if-missing
+pnpm deploy:prod
 ```
-
-The CLI prints a temporary URL and a **claim URL**. The deployment expires
-after 60 minutes; open the claim URL to keep it on your account.
 
 ### Verified on the temporary preview
 
