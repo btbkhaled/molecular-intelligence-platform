@@ -6,6 +6,8 @@
 
 ### An end-to-end, browser-local AI drug discovery workspace — built around one target, one endpoint and a validation protocol designed to survive review.
 
+**[Open the live demo →](https://molecular-intelligence-platform.vercel.app)**
+
 <p>
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white" />
@@ -15,6 +17,7 @@
   <img alt="Tests" src="https://img.shields.io/badge/tests-20_passing-15803d?style=flat-square" />
   <img alt="Version" src="https://img.shields.io/badge/version-v1.0.0-0d9488?style=flat-square" />
   <img alt="Research use only" src="https://img.shields.io/badge/research_use_only-not_for_clinical_decisions-b45309?style=flat-square" />
+  <a href="https://molecular-intelligence-platform.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live_demo-open-0d9488?style=flat-square&logo=vercel&logoColor=white" /></a>
 </p>
 
 <p>

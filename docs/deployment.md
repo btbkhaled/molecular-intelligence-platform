@@ -1,5 +1,14 @@
 # Deployment
 
+## Vercel production
+
+**Live URL:** <https://molecular-intelligence-platform.vercel.app>
+
+The production project is `molecular-intelligence-platform` under
+`khaleds-projects-212382b4`. Deployment protection is disabled for the public
+portfolio URL; the ONNX models and RDKit WASM assets are served from `/public`
+with immutable cache headers.
+
 ## Vercel preview
 
 An anonymous temporary deployment was used during development and verified

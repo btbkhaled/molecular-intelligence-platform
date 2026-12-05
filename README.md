@@ -14,6 +14,7 @@ explainable candidate prioritization.
 [![RDKit.js](https://img.shields.io/badge/RDKit.js-WASM-2dd4bf)](https://github.com/rdkit/rdkit)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-Web-005CED)](https://onnxruntime.ai)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com)
+[![Live demo](https://img.shields.io/badge/live-demo-0d9488?logo=vercel&logoColor=white)](https://molecular-intelligence-platform.vercel.app)
 
 > **Research use only.** Predictions are hypotheses, not experimental or
 > clinical evidence. This platform does not replace wet-lab validation,
@@ -292,9 +293,11 @@ and is intentionally gitignored. Vercel runs the same hook during deployment.
 
 ### Vercel preview / production
 
-The app passed an anonymous temporary Vercel preview end-to-end (landing,
-Explorer, QSAR inference, Explainability). Anonymous temporary deployments are
-limited now; authenticate once, then deploy:
+**Live production:** <https://molecular-intelligence-platform.vercel.app>
+
+The production deployment runs the same browser-local ONNX stack as the local
+build. The app previously passed an anonymous temporary preview end-to-end
+(landing, Explorer, QSAR inference, Explainability). To redeploy:
 
 ```bash
 pnpm dlx vercel@latest login
