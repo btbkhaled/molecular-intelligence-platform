@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Molecular Intelligence Platform — launch card</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        background: #05070d;
+        color: #e6edf6;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding: 54px 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(45, 212, 191, 0.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(45, 212, 191, 0.055) 1px, transparent 1px);
+        background-size: 42px 42px;
+        mask-image: radial-gradient(ellipse at 30% 20%, black 0%, transparent 75%);
+      }
+      .glow {
+        position: absolute;
+        width: 700px;
+        height: 700px;
+        right: -230px;
+        top: -300px;
+        background: radial-gradient(circle, rgba(20, 184, 166, 0.22), transparent 65%);
+        filter: blur(10px);
+      }
+      .glow-2 {
+        position: absolute;
+        width: 620px;
+        height: 620px;
+        left: -280px;
+        bottom: -360px;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.14), transparent 65%);
+      }
+      .content { position: relative; z-index: 2; }
+      .badges { display: flex; align-items: center; gap: 12px; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(45, 212, 191, 0.28);
+        background: rgba(45, 212, 191, 0.07);
+        color: #5eead4;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .dot { width: 7px; height: 7px; border-radius: 999px; background: #2dd4bf; box-shadow: 0 0 14px #2dd4bf; }
+      .muted-badge {
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: rgba(148, 163, 184, 0.06);
+        color: #94a3b8;
+      }
+      h1 {
+        margin-top: 30px;
+        font-size: 64px;
+        line-height: 1.02;
+        letter-spacing: -0.045em;
+        font-weight: 650;
+        max-width: 900px;
+      }
+      h1 span { display: block; }
+      .gradient {
+        background: linear-gradient(100deg, #5eead4 0%, #7dd3fc 52%, #c4b5fd 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .subtitle {
+        margin-top: 22px;
+        max-width: 760px;
+        color: #94a3b8;
+        font-size: 19px;
+        line-height: 1.55;
+      }
+      .metrics {
+        display: flex;
+        gap: 0;
+        margin-top: 38px;
+        border-top: 1px solid rgba(148, 163, 184, 0.16);
+        padding-top: 26px;
+      }
+      .metric { padding-right: 34px; margin-right: 34px; border-right: 1px solid rgba(148, 163, 184, 0.16); }
+      .metric:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+      .value { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, monospace; font-size: 30px; font-weight: 600; color: #f1f5f9; letter-spacing: -0.02em; }
+      .value em { font-style: normal; color: #5eead4; }
+      .label { margin-top: 6px; color: #64748b; font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; font-weight: 600; }
+      .footer { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; color: #64748b; font-size: 12px; letter-spacing: 0.03em; }
+      .stack { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, monospace; }
+      .footnote { color: #475569; }
+      .molecule {
+        position: absolute;
+        right: 52px;
+        top: 150px;
+        width: 360px;
+        height: 360px;
+        opacity: 0.9;
+      }
+      .molecule circle { fill: #0b1220; stroke: rgba(94, 234, 212, 0.55); stroke-width: 1.4; }
+      .molecule circle.hot { fill: rgba(45, 212, 191, 0.18); stroke: #5eead4; }
+      .molecule line { stroke: rgba(148, 163, 184, 0.34); stroke-width: 1.2; }
+      .molecule line.hot { stroke: rgba(94, 234, 212, 0.72); }
+      .label-node { fill: #5eead4; font-family: "JetBrains Mono", monospace; font-size: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow"></div>
+    <div class="glow-2"></div>
+
+    <div class="content">
+      <div class="badges">
+        <span class="badge"><span class="dot"></span>Signature Project 01</span>
+        <span class="badge muted-badge">Pharmaceutical AI Engineering</span>
+      </div>
+
+      <h1>
+        <span>Molecular intelligence,</span>
+        <span class="gradient">from structure to decision.</span>
+      </h1>
+
+      <p class="subtitle">
+        EGFR QSAR, five ADMET endpoints, conformal uncertainty and explainable
+        candidate ranking — every model runs locally in the browser.
+      </p>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="value">6,557</div>
+          <div class="label">Curated molecules</div>
+        </div>
+        <div class="metric">
+          <div class="value"><em>0.937</em></div>
+          <div class="label">Scaffold ROC-AUC</div>
+        </div>
+        <div class="metric">
+          <div class="value">5</div>
+          <div class="label">ADMET endpoints</div>
+        </div>
+        <div class="metric">
+          <div class="value">100%</div>
+          <div class="label">Browser-local inference</div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="molecule" viewBox="0 0 360 360" aria-hidden="true">
+      <defs>
+        <radialGradient id="molGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(45,212,191,0.18)" />
+          <stop offset="100%" stop-color="rgba(45,212,191,0)" />
+        </radialGradient>
+      </defs>
+      <circle cx="180" cy="180" r="170" fill="url(#molGlow)" stroke="none" />
+      <g>
+        <line x1="180" y1="78" x2="270" y2="130" />
+        <line x1="270" y1="130" x2="270" y2="230" />
+        <line x1="270" y1="230" x2="180" y2="282" />
+        <line x1="180" y1="282" x2="90" y2="230" />
+        <line x1="90" y1="230" x2="90" y2="130" />
+        <line x1="90" y1="130" x2="180" y2="78" />
+        <line x1="180" y1="78" x2="180" y2="180" />
+        <line x1="180" y1="180" x2="270" y2="230" class="hot" />
+        <line x1="180" y1="180" x2="90" y2="230" class="hot" />
+        <line x1="270" y1="130" x2="328" y2="96" />
+        <line x1="90" y1="130" x2="32" y2="96" />
+      </g>
+      <g>
+        <circle cx="180" cy="78" r="13" />
+        <circle cx="270" cy="130" r="13" />
+        <circle cx="270" cy="230" r="13" class="hot" />
+        <circle cx="180" cy="282" r="13" />
+        <circle cx="90" cy="230" r="13" class="hot" />
+        <circle cx="90" cy="130" r="13" />
+        <circle cx="180" cy="180" r="20" class="hot" />
+        <circle cx="328" cy="96" r="8" />
+        <circle cx="32" cy="96" r="8" />
+      </g>
+      <g>
+        <text x="198" y="185" class="label-node">N</text>
+        <text x="288" y="235" class="label-node">O</text>
+        <text x="60" y="235" class="label-node">O</text>
+      </g>
+    </svg>
+
+    <div class="footer">
+      <span class="stack">Next.js · TypeScript · RDKit.js · ONNX Runtime Web</span>
+      <span class="footnote">Research use only</span>
+    </div>
+  </body>
+</html>

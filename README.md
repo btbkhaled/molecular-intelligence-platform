@@ -1,5 +1,9 @@
 # Molecular Intelligence Platform
 
+<p align="center">
+  <img src="marketing/assets/social-card.png" alt="Molecular Intelligence Platform — from structure to decision" width="100%" />
+</p>
+
 **AI-driven drug discovery & molecular intelligence.** An end-to-end platform
 for molecular analysis, QSAR, ADMET prediction, similarity search and
 explainable candidate prioritization.
@@ -16,7 +20,8 @@ explainable candidate prioritization.
 > regulatory review or medical judgment.
 
 **V1 status:** 13/13 acceptance criteria evidenced · [checklist](docs/acceptance.md) ·
-[scientific report](reports/scientific_report.md).
+[scientific report](reports/scientific_report.md) ·
+[portfolio & marketing kit](marketing/README.md).
 
 ---
 
@@ -43,7 +48,7 @@ molecules**, **2,432 Murcko scaffolds**, **807 assays** and **643 documents**.
 | **Similarity Search** | Live | Morgan 2048 fingerprints, Tanimoto ranking over the 6,557-molecule EGFR audit library |
 | **Library Import** | Live | CSV/SDF/SMI batch validation, largest-fragment log, CSV export |
 | **Scientific protocol** | Live | Endpoint definition, splits, metrics, applicability domain, limitations |
-| **Benchmark Center** | Live | S1 audit + six-model QSAR benchmark; ADMET pending |
+| **Benchmark Center** | Live | S1 audit, six-model QSAR benchmark, five ADMET endpoints, external holdout |
 | **QSAR Engine** | Live tree model | XGBoost classifier + LightGBM regressor via ONNX Runtime Web; linear fallback |
 | **ADMET Engine** | Live | Solubility, Caco-2, CYP3A4, hERG and Ames via ONNX, with AD |
 | **Explainability** | Live | TreeSHAP global for XGBoost, linear surrogate for local, AD + conformal uncertainty |
@@ -315,6 +320,7 @@ See [`docs/deployment.md`](docs/deployment.md) for details.
 | [`docs/limitations.md`](docs/limitations.md) | Scientific and technical limits |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Local checks and scientific rules |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history |
+| [`marketing/README.md`](marketing/README.md) | Screenshot gallery, launch card, social copy and demo script |
 
 ---
 
@@ -344,6 +350,7 @@ docs/
 ├── data_cards/egfr_v0.md
 └── endpoints/egfr_qsar.md
 
+marketing/               # screenshots, launch card, social copy, demo script
 tests/                   # unit tests for chem helpers and SVG rendering
 public/                  # WASM, demo data, model artifacts
 ```
