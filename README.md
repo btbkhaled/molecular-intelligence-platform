@@ -15,6 +15,9 @@ explainable candidate prioritization.
 > clinical evidence. This platform does not replace wet-lab validation,
 > regulatory review or medical judgment.
 
+**V1 status:** 13/13 acceptance criteria evidenced · [checklist](docs/acceptance.md) ·
+[scientific report](reports/scientific_report.md).
+
 ---
 
 ## Why this project
@@ -259,6 +262,15 @@ pnpm dev
 Open [http://localhost:3000](http://localhost:3000). If port 3000 is occupied,
 Next.js prints the available port (for example, 3001).
 
+Docker:
+
+```bash
+docker compose up --build
+```
+
+The image builds the standalone Next.js server and copies the RDKit and ONNX
+Runtime WASM assets during `postinstall`. It was built and smoke-tested locally.
+
 Useful commands:
 
 ```bash
@@ -290,6 +302,23 @@ pnpm deploy:prod
 ```
 
 See [`docs/deployment.md`](docs/deployment.md) for details.
+
+---
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [`docs/acceptance.md`](docs/acceptance.md) | 13/13 V1 acceptance checklist |
+| [`reports/scientific_report.md`](reports/scientific_report.md) | Methods, results, external holdout, limitations |
+| [`docs/target_selection_memo.md`](docs/target_selection_memo.md) | EGFR GO/NO-GO decision |
+| [`docs/model_cards/qsar_benchmark_v1.md`](docs/model_cards/qsar_benchmark_v1.md) | Six-model QSAR benchmark |
+| [`docs/model_cards/admet_benchmark_v1.md`](docs/model_cards/admet_benchmark_v1.md) | Five ADMET endpoints |
+| [`docs/architecture.md`](docs/architecture.md) | Runtime/offline boundary and architecture |
+| [`docs/reproducibility.md`](docs/reproducibility.md) | Commands, seeds, artifacts |
+| [`docs/limitations.md`](docs/limitations.md) | Scientific and technical limits |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Local checks and scientific rules |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release history |
 
 ---
 
@@ -356,7 +385,7 @@ public/                  # WASM, demo data, model artifacts
 | S9 | Done | Global TreeSHAP + conformal intervals; local bit mapping pending |
 | S10 | Done | Candidate ranking + HTML/CSV report |
 | S11 | Done | Report center + benchmark evidence |
-| S12 | Planned | Hardening + Vercel release |
+| S12 | Done | Hardening, Docker, CI, report and Vercel preview |
 | S13–S14 | Buffer | Scientific review + polish |
 
 Level 2/3 extensions (GNN, molecular transformers, docking, active learning)
