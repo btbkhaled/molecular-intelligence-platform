@@ -35,6 +35,13 @@ export type TreeQsarSpec = {
       validation_sensitivity?: number;
       validation_specificity?: number;
     };
+    conformal: {
+      method: string;
+      coverage: number;
+      alpha: number;
+      q: number;
+      n_calibration: number;
+    };
     training: { n_train: number; n_val: number; n_test: number };
   };
   regression: {
@@ -42,6 +49,14 @@ export type TreeQsarSpec = {
     onnx: string;
     scaler: Scaler;
     metrics: RegressionMetrics;
+    conformal: {
+      method: string;
+      coverage: number;
+      alpha: number;
+      q: number;
+      n_calibration: number;
+      unit: string;
+    };
     training: { n_train: number; n_test: number };
   };
   applicability_domain: {
@@ -71,6 +86,8 @@ export type TreePrediction = {
   rawProbability: number;
   pIC50: number;
   ad: ApplicabilityDomain;
+  interval: { low: number; high: number; coverage: number } | null;
+  conformalStatus: "confident-active" | "confident-inactive" | "uncertain" | "empty";
 };
 
 let treePromise: Promise<TreeQsar> | null = null;
@@ -177,11 +194,31 @@ export async function predictTree(
   const regressionKey = tree.regressor.outputNames[0];
   const pIC50 = Number((regressionOutputs[regressionKey].data as Float32Array)[0]);
 
+  const q = spec.classification.conformal.q;
+  const activeIncluded = probability >= 1 - q;
+  const inactiveIncluded = 1 - probability >= 1 - q;
+  const conformalStatus: TreePrediction["conformalStatus"] =
+    activeIncluded && inactiveIncluded
+      ? "uncertain"
+      : activeIncluded
+        ? "confident-active"
+        : inactiveIncluded
+          ? "confident-inactive"
+          : "empty";
+
+  const regressionQ = spec.regression.conformal.q;
+
   return {
     probability,
     rawProbability,
     pIC50,
     ad: computeTreeApplicabilityDomain(morganBytes, tree.trainingFingerprints, spec),
+    interval: {
+      low: pIC50 - regressionQ,
+      high: pIC50 + regressionQ,
+      coverage: spec.regression.conformal.coverage,
+    },
+    conformalStatus,
   };
 }
 

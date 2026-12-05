@@ -1,5 +1,10 @@
 {
-  "generated_at": "2026-12-05T03:41:05.311653+00:00",
+  "generated_at": "2026-12-05T04:08:14.717153+00:00",
+  "tree_shap": {
+    "status": "ok",
+    "path": "public/data/qsar_tree_shap.json",
+    "n_samples": 1000
+  },
   "xgboost_classifier": {
     "status": "ok",
     "path": "public/models/egfr/onnx/xgboost_classifier.onnx",
@@ -65,8 +70,8 @@
     "bytes": 73911297,
     "browser_friendly": false,
     "parity": {
-      "max_abs_diff": 2.296278198699042e-06,
-      "mean_abs_diff": 4.1345991622077216e-07,
+      "max_abs_diff": 2.296278200475399e-06,
+      "mean_abs_diff": 4.134599162225274e-07,
       "onnx_output_names": [
         "variable"
       ],
@@ -79,7 +84,7 @@
       ],
       "reference_head": [
         7.327882222222233,
-        7.802515555555563,
+        7.802515555555565,
         7.276899999999999,
         9.865116666666667,
         7.453516666666677

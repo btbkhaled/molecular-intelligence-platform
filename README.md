@@ -42,9 +42,10 @@ molecules**, **2,432 Murcko scaffolds**, **807 assays** and **643 documents**.
 | **Scientific protocol** | Live | Endpoint definition, splits, metrics, applicability domain, limitations |
 | **Benchmark Center** | Live | S1 audit + six-model QSAR benchmark; ADMET pending |
 | **QSAR Engine** | Live tree model | XGBoost classifier + LightGBM regressor via ONNX Runtime Web; linear fallback |
-| **ADMET Engine** | In progress | TDC endpoint audit, endpoint-specific models planned |
-| **Explainability** | Live (linear) | Exact linear SHAP, global descriptor/bit importance; local contributions in QSAR |
-| **Candidate Ranking** | Planned | Configurable multi-criteria prioritization |
+| **ADMET Engine** | Live | Solubility, Caco-2, CYP3A4, hERG and Ames via ONNX, with AD |
+| **Explainability** | Live | TreeSHAP global for XGBoost, linear surrogate for local, AD + conformal uncertainty |
+| **Candidate Ranking** | Live | QSAR + ADMET, configurable weights, hard filters, stability, HTML/CSV |
+| **Research Reports** | Live | Ranking HTML/CSV, molecule JSON, benchmark and model-card links |
 
 The baseline metrics shown in the app are measured. Empty table cells mean "not
 measured yet".
@@ -146,6 +147,44 @@ Key findings:
   browser-deployed.
 
 Read the full benchmark card: [`docs/model_cards/qsar_benchmark_v1.md`](docs/model_cards/qsar_benchmark_v1.md).
+
+---
+
+## ADMET benchmark v1
+
+Five endpoint-specific LightGBM models are live through ONNX Runtime Web. They
+use official TDC splits, RDKit InChIKey deduplication and a cross-split leakage
+check.
+
+| Endpoint | Task | Test metric |
+|---|---|---:|
+| AqSolDB solubility | Regression | RMSE 1.007 · R² 0.813 |
+| Caco-2 permeability | Regression | RMSE 0.425 · R² 0.716 |
+| CYP3A4 inhibition | Classification | ROC-AUC 0.899 · MCC 0.635 |
+| hERG inhibition | Classification | ROC-AUC 0.773 · MCC 0.560 |
+| Ames mutagenicity | Classification | ROC-AUC 0.910 · MCC 0.659 |
+
+The hERG dataset is small (644 molecules after cleaning, 131 test), so its
+metrics carry a clear small-data caveat. Each endpoint has its own scaler,
+calibration, applicability domain and model metadata.
+
+Read the model card: [`docs/model_cards/admet_benchmark_v1.md`](docs/model_cards/admet_benchmark_v1.md).
+
+---
+
+## Candidate ranking
+
+The ranking workspace combines four visible dimensions:
+
+- **Activity** — normalized QSAR pIC50.
+- **ADMET** — desirability of solubility, Caco-2, CYP3A4, hERG and Ames.
+- **Properties** — fraction of Lipinski/Veber checks passing.
+- **Confidence** — QSAR/ADMET applicability domain and conformal uncertainty.
+
+Weights are configurable, hard filters are explicit, and a stability column shows
+the rank range under ±20% activity-weight perturbation. The workspace exports a
+CSV and a self-contained HTML report. A composite score is a prioritization aid,
+never a decision.
 
 Reproduce:
 
@@ -313,10 +352,10 @@ public/                  # WASM, demo data, model artifacts
 | S4 | Planned | Descriptors, fingerprints, similarity engine |
 | S5 | Done | Six-model QSAR benchmark v1 |
 | S6 | Done | External drug holdout + benchmark model card |
-| S7–S8 | Planned | ADMET endpoints |
-| S9 | Linear SHAP live | TreeSHAP, bit→substructure mapping, uncertainty |
-| S10 | Planned | Candidate ranking |
-| S11 | Planned | Reports + benchmark center |
+| S7–S8 | Done | 5 ADMET endpoint models + ONNX/AD |
+| S9 | Done | Global TreeSHAP + conformal intervals; local bit mapping pending |
+| S10 | Done | Candidate ranking + HTML/CSV report |
+| S11 | Done | Report center + benchmark evidence |
 | S12 | Planned | Hardening + Vercel release |
 | S13–S14 | Buffer | Scientific review + polish |
 
@@ -339,12 +378,14 @@ are deliberately out of scope for V1.
 - The external test set contains six approved drugs; it is a case study, not a
   precise estimate of prospective performance. Mobocertinib (pIC50 10.65) is
   strongly under-predicted by every ligand-based model.
-- ADMET models are not yet trained; no ADMET result is displayed.
+- ADMET models are live, but hERG is small (644 molecules after cleaning) and
+  there is no dedicated excretion/clearance endpoint yet. ADMET predictions are
+  not safety evidence.
 - XGBoost + LightGBM are deployed through ONNX. Random Forest is benchmarked but
   its 74 MB ONNX artifact is not browser-friendly. Graph models remain v2 work.
-- Local explanations currently use the linear baseline as a surrogate for the
-  tree model. TreeSHAP and fingerprint-bit-to-substructure mapping are Phase 4
-  work.
+- Global TreeSHAP is live for the deployed XGBoost classifier. Local
+  explanations still use the linear fallback as a surrogate; local TreeSHAP and
+  fingerprint-bit-to-substructure mapping remain next steps.
 - The platform is not a medical device and must not be used for clinical
   decisions.
 

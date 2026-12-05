@@ -43,6 +43,7 @@ ROOT = SCRIPT_DIR.parent
 REPO = ROOT.parent
 AUDIT_PATH = ROOT / "artifacts" / "audit" / "egfr" / "molecules.csv"
 EXPORT_DIR = REPO / "public" / "models" / "egfr" / "onnx"
+PUBLIC_DATA = REPO / "public" / "data"
 REPORT_PATH = REPO / "reports" / "benchmarks" / "onnx_export_spike.json"
 
 
@@ -179,6 +180,18 @@ def main() -> None:
     classification_test_metrics["validation_sensitivity"] = float(validation_sensitivity)
     classification_test_metrics["validation_specificity"] = float(validation_specificity)
 
+    classification_true_probability = np.where(
+        cls_y[val_rel] == 1, val_calibrated, 1.0 - val_calibrated
+    )
+    classification_scores = 1.0 - classification_true_probability
+    classification_q = float(
+        np.quantile(
+            classification_scores,
+            min(1.0, np.ceil((len(classification_scores) + 1) * 0.9) / len(classification_scores)),
+            method="higher",
+        )
+    )
+
     lightgbm_classifier = LGBMClassifier(
         n_estimators=300,
         learning_rate=0.05,
@@ -196,6 +209,7 @@ def main() -> None:
     reg_train, reg_val, reg_test = grouped_three_way_split(internal_groups, seed=SEED)
     scaler_reg = StandardScaler().fit(internal_descriptors[reg_train])
     X_reg_train = np.hstack([internal_morgan[reg_train], scaler_reg.transform(internal_descriptors[reg_train])])
+    X_reg_val = np.hstack([internal_morgan[reg_val], scaler_reg.transform(internal_descriptors[reg_val])])
     X_reg_test = np.hstack([internal_morgan[reg_test], scaler_reg.transform(internal_descriptors[reg_test])])
 
     regressor = RandomForestRegressor(n_estimators=300, n_jobs=-1, random_state=SEED)
@@ -218,10 +232,86 @@ def main() -> None:
         internal_pchembl[reg_test], reference_lgbm_reg
     )
 
+    regression_validation_pred = lightgbm_regressor.predict(X_reg_val)
+    regression_scores = np.abs(
+        internal_pchembl[reg_val] - regression_validation_pred
+    )
+    regression_q = float(
+        np.quantile(
+            regression_scores,
+            min(1.0, np.ceil((len(regression_scores) + 1) * 0.9) / len(regression_scores)),
+            method="higher",
+        )
+    )
+
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+    PUBLIC_DATA.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     report: dict[str, Any] = {"generated_at": pd.Timestamp.now(tz="UTC").isoformat()}
+
+    try:
+        import shap
+
+        rng = np.random.default_rng(SEED)
+        sample_size = min(1000, len(X_cls_train))
+        sample_indices = rng.choice(len(X_cls_train), size=sample_size, replace=False)
+        explainer = shap.TreeExplainer(classifier)
+        shap_values = explainer.shap_values(X_cls_train[sample_indices])
+        if isinstance(shap_values, list):
+            shap_values = shap_values[0]
+        shap_values = np.asarray(shap_values)
+        if shap_values.ndim == 3:
+            shap_values = shap_values[:, :, 1]
+        mean_abs = np.mean(np.abs(shap_values), axis=0)
+
+        descriptor_importance = sorted(
+            [
+                {
+                    "key": descriptor["key"],
+                    "label": descriptor["label"],
+                    "mean_abs_shap": float(mean_abs[2048 + index]),
+                }
+                for index, descriptor in enumerate(DESCRIPTOR_SPECS)
+            ],
+            key=lambda item: item["mean_abs_shap"],
+            reverse=True,
+        )
+        bit_importance = sorted(
+            [
+                {
+                    "bit": int(index),
+                    "mean_abs_shap": float(mean_abs[index]),
+                }
+                for index in range(2048)
+            ],
+            key=lambda item: item["mean_abs_shap"],
+            reverse=True,
+        )[:20]
+
+        expected_value = explainer.expected_value
+        if isinstance(expected_value, (list, np.ndarray)):
+            expected_value = float(np.ravel(expected_value)[0])
+        else:
+            expected_value = float(expected_value)
+
+        shap_payload = {
+            "model": "XGBoost classifier",
+            "method": "TreeSHAP",
+            "n_samples": int(sample_size),
+            "base_value_log_odds": expected_value,
+            "descriptors": descriptor_importance,
+            "morgan_bits": bit_importance,
+        }
+        shap_path = PUBLIC_DATA / "qsar_tree_shap.json"
+        shap_path.write_text(json.dumps(shap_payload, indent=2), encoding="utf-8")
+        report["tree_shap"] = {
+            "status": "ok",
+            "path": str(shap_path.relative_to(REPO)),
+            "n_samples": int(sample_size),
+        }
+    except Exception as exc:
+        report["tree_shap"] = {"status": "error", "error": repr(exc)}
 
     try:
         export_info = export_xgboost(classifier, X_cls_train.shape[1], EXPORT_DIR / "xgboost_classifier.onnx")
@@ -327,6 +417,13 @@ def main() -> None:
                 },
                 "decision_threshold": float(decision_threshold),
                 "metrics": classification_test_metrics,
+                "conformal": {
+                    "method": "split_conformal_probability",
+                    "coverage": 0.9,
+                    "alpha": 0.1,
+                    "q": classification_q,
+                    "n_calibration": int(len(val_rel)),
+                },
                 "training": {
                     "n_train": int(len(train_rel)),
                     "n_val": int(len(val_rel)),
@@ -341,6 +438,14 @@ def main() -> None:
                     "scale": scaler_reg.scale_.tolist(),
                 },
                 "metrics": regression_test_metrics,
+                "conformal": {
+                    "method": "split_conformal_absolute_error",
+                    "coverage": 0.9,
+                    "alpha": 0.1,
+                    "q": regression_q,
+                    "n_calibration": int(len(reg_val)),
+                    "unit": "pIC50",
+                },
                 "training": {
                     "n_train": int(len(reg_train)),
                     "n_test": int(len(reg_test)),

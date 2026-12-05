@@ -136,6 +136,33 @@ uv run python scripts/export_qsar_onnx.py
 
 The 74 MB Random Forest ONNX artifact is intentionally not deployed.
 
+## ADMET benchmark v1
+
+```bash
+uv sync --extra ml
+uv run python scripts/train_admet_benchmark.py
+```
+
+Five endpoint-specific LightGBM models are trained on official TDC splits with
+InChIKey deduplication and a cross-split leakage check:
+
+```text
+public/models/admet/solubility.onnx
+public/models/admet/caco2.onnx
+public/models/admet/cyp3a4.onnx
+public/models/admet/herg.onnx
+public/models/admet/ames.onnx
+public/models/admet/admet_spec.json
+public/models/admet/*_fingerprints.bin
+reports/benchmarks/admet_benchmark_v1.json
+public/data/admet_summary.json
+docs/model_cards/admet_benchmark_v1.md
+```
+
+The classifier ONNX models have their malformed `label` output removed; the
+browser applies calibration and the 0.5 threshold to the `probabilities`
+tensor.
+
 ## Scientific rules
 
 - The audit is read-only with respect to ChEMBL; no structures are edited.

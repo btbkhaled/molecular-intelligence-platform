@@ -61,6 +61,8 @@ type QsarResult = {
   ad: ApplicabilityDomain;
   contributions: { descriptors: Contribution[]; bits: Contribution[] };
   engine: "tree" | "linear";
+  interval: { low: number; high: number; coverage: number } | null;
+  conformalStatus: "confident-active" | "confident-inactive" | "uncertain" | "empty" | null;
 };
 
 export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
@@ -196,6 +198,8 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
         let pIC50 = linearPIC50;
         let ad = linearAd;
         let engine: "tree" | "linear" = "linear";
+        let interval: QsarResult["interval"] = null;
+        let conformalStatus: QsarResult["conformalStatus"] = null;
 
         if (tree) {
           const treePrediction = await predictTree(tree, morganBytes, descriptorValues);
@@ -203,6 +207,8 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
           rawProbability = treePrediction.rawProbability;
           pIC50 = treePrediction.pIC50;
           ad = treePrediction.ad;
+          interval = treePrediction.interval;
+          conformalStatus = treePrediction.conformalStatus;
           engine = "tree";
         }
 
@@ -216,6 +222,8 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
           ad,
           contributions,
           engine,
+          interval,
+          conformalStatus,
         });
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : "Unable to run the QSAR model.");
@@ -515,6 +523,24 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                         icon={<Activity className="size-3.5" />}
                       />
                     </div>
+                    {result.engine === "tree" && result.interval && (
+                      <div className="mt-3 grid gap-2 rounded-lg border border-primary/15 bg-primary/5 p-2.5 text-[10px] sm:grid-cols-2">
+                        <div>
+                          <p className="text-muted-foreground">
+                            {(result.interval.coverage * 100).toFixed(0)}% conformal interval
+                          </p>
+                          <p className="mt-0.5 font-mono text-foreground">
+                            {result.interval.low.toFixed(2)} – {result.interval.high.toFixed(2)} pIC50
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Conformal classification</p>
+                          <p className="mt-0.5 text-foreground">
+                            {conformalStatusLabel(result.conformalStatus)}
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -800,4 +826,21 @@ function pIC50Band(value: number) {
   if (value >= 6) return "Predicted active range";
   if (value <= 5.5) return "Predicted inactive range";
   return "Intermediate range";
+}
+
+function conformalStatusLabel(
+  status: "confident-active" | "confident-inactive" | "uncertain" | "empty" | null,
+) {
+  switch (status) {
+    case "confident-active":
+      return "Confident active";
+    case "confident-inactive":
+      return "Confident inactive";
+    case "uncertain":
+      return "Uncertain (both labels in the set)";
+    case "empty":
+      return "Abstain (empty set)";
+    default:
+      return "Not available";
+  }
 }

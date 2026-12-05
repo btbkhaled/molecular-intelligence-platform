@@ -16,8 +16,15 @@
   measurements. Median aggregation reduces noise but cannot eliminate it.
 - **External test size.** Six approved drugs form a case study, not a precise
   estimate of prospective generalization.
-- **ADMET coverage.** Only a small number of endpoints will be modeled. Absence
-  of a prediction is not evidence of safety.
+- **ADMET coverage.** Five endpoints are live (solubility, Caco-2, CYP3A4,
+  hERG, Ames). Excretion/clearance is not yet modeled. Absence of a prediction
+  is not evidence of safety.
+- **Small ADMET datasets.** hERG has 644 molecules after cleaning and 131 test
+  molecules; Caco-2 has 182 test molecules. Their metrics carry small-data
+  uncertainty.
+- **ADMET labels are heterogeneous.** TDC endpoints aggregate different assays
+  and experimental conditions. A predicted probability is not a regulatory
+  safety assessment.
 
 ## Technical
 
@@ -25,8 +32,10 @@
 - RDKit.js and Python RDKit must produce parity-compatible features; this is
   tested before release.
 - ONNX conversion can change numerical outputs; parity tests are required.
-- SHAP for tree ensembles in TypeScript is a stretch goal; approximate methods
-  must be labeled as such.
+- Global TreeSHAP is computed offline for the deployed XGBoost model. Local
+  TreeSHAP in TypeScript is still pending; local contributions currently use
+  the linear baseline as a surrogate.
+- Fingerprint-bit-to-substructure mapping is not yet implemented.
 - The application does not yet persist analyses or support multi-user projects.
 
 ## Ethical and regulatory

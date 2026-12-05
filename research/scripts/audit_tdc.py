@@ -149,7 +149,15 @@ def main() -> None:
         }
         records.append(record)
 
-        data.to_parquet(ARTIFACT_DIR / f"{endpoint['name'].lower()}.parquet", index=False)
+        split_frames = [
+            frame.assign(split=split_name)
+            for split_name, frame in split.items()
+        ]
+        labeled = pd.concat(split_frames, ignore_index=True)
+        labeled.to_parquet(
+            ARTIFACT_DIR / f"{endpoint['name'].lower()}.parquet",
+            index=False,
+        )
 
     audit = {
         "retrieved_at": datetime.now(timezone.utc).isoformat(),

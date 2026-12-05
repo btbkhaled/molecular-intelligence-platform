@@ -17,17 +17,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 
-import qsarBaseline from "../../../../public/data/qsar_baseline_summary.json";
+import qsarBenchmark from "../../../../public/data/qsar_benchmark_summary.json";
+import qsarTreeShap from "../../../../public/data/qsar_tree_shap.json";
 
 export const metadata: Metadata = {
   title: "Explainability",
   description:
-    "Exact linear SHAP for the EGFR QSAR baseline: global descriptor and fingerprint importance, base value and limitations.",
+    "TreeSHAP global explanations for the deployed XGBoost EGFR model, with applicability domain and conformal uncertainty.",
 };
 
-const topDescriptors = qsarBaseline.global_importance.descriptors.slice(0, 8);
-const topBits = qsarBaseline.global_importance.morgan_bits.slice(0, 12);
-const testMetrics = qsarBaseline.classification.scaffold.test;
+const topDescriptors = qsarTreeShap.descriptors.slice(0, 8);
+const topBits = qsarTreeShap.morgan_bits.slice(0, 12);
+const treeMetrics = qsarBenchmark.classification.scaffold.XGBoost.test;
 
 export default function ExplainabilityPage() {
   return (
@@ -41,21 +42,20 @@ export default function ExplainabilityPage() {
             </Badge>
             <Badge variant="success" className="gap-1.5">
               <Sparkles className="size-3" />
-              Linear SHAP · live
+              TreeSHAP · live global
             </Badge>
             <Badge variant="outline" className="font-mono text-[10px]">
-              EGFR baseline · v{qsarBaseline.model.version}
+              EGFR XGBoost · ONNX
             </Badge>
           </div>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Why does the baseline predict?
+            Why does the model predict?
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            For the deployed linear model, Shapley values are exact and cheap:
-            each contribution is the coefficient multiplied by the deviation
-            from the training mean. This page shows global importance and the
-            model&apos;s base value; local explanations are available in the QSAR
-            workspace.
+            The deployed XGBoost classifier is explained with TreeSHAP on a
+            1,000-molecule training sample. Global importance, base value and
+            model behaviour are shown here; per-molecule explanations are
+            available in the QSAR workspace.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -72,16 +72,16 @@ export default function ExplainabilityPage() {
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-xs">
               <BarChart3 className="size-4 text-primary" />
-              Base probability
+              TreeSHAP base value
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="font-mono text-2xl font-semibold">
-              {(qsarBaseline.base_probability * 100).toFixed(1)}%
+              {qsarTreeShap.base_value_log_odds.toFixed(2)}
             </p>
             <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-              Expected calibrated probability on the training distribution. It
-              reflects the 81.6% active prevalence and the model intercept.
+              Expected log-odds on the training distribution. Positive values
+              push the model toward the active class.
             </p>
           </CardContent>
         </Card>
@@ -89,17 +89,16 @@ export default function ExplainabilityPage() {
         <Card className="bg-card/60">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-xs">
-              <Target className="size-4 text-primary" />
-              Decision threshold
+              <Sparkles className="size-4 text-primary" />
+              Sample size
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="font-mono text-2xl font-semibold">
-              {qsarBaseline.decision_threshold.toFixed(2)}
+              {qsarTreeShap.n_samples.toLocaleString()}
             </p>
             <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-              Selected on validation as the highest specificity with sensitivity
-              ≥ 70%.
+              Training molecules used for the global TreeSHAP estimate.
             </p>
           </CardContent>
         </Card>
@@ -113,11 +112,11 @@ export default function ExplainabilityPage() {
           </CardHeader>
           <CardContent>
             <p className="text-sm font-semibold">{topDescriptors[0]?.label}</p>
-            <p className="mt-1 font-mono text-lg text-foreground">
+            <p className="mt-1 font-mono text-lg">
               {topDescriptors[0]?.mean_abs_shap.toFixed(3)}
             </p>
             <p className="mt-1 text-[10px] text-muted-foreground">
-              Mean absolute SHAP across the training set.
+              Mean absolute TreeSHAP across the sample.
             </p>
           </CardContent>
         </Card>
@@ -130,10 +129,10 @@ export default function ExplainabilityPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="font-mono text-2xl font-semibold">{testMetrics.mcc.toFixed(3)}</p>
+            <p className="font-mono text-2xl font-semibold">{treeMetrics.mcc.toFixed(3)}</p>
             <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-              Scaffold test set · {testMetrics.n} molecules · threshold{" "}
-              {testMetrics.threshold.toFixed(2)}.
+              Scaffold test set · {treeMetrics.n} molecules · threshold{" "}
+              {treeMetrics.decision_threshold?.toFixed(2)}.
             </p>
           </CardContent>
         </Card>
@@ -144,12 +143,12 @@ export default function ExplainabilityPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <BarChart3 className="size-4 text-primary" />
-              Global descriptor importance
+              TreeSHAP descriptor importance
             </CardTitle>
             <CardDescription>
-              Mean absolute SHAP (coefficient × deviation from the training
-              mean) across the classification training set. Descriptors are
-              scaled; values are not directly comparable to raw units.
+              Mean absolute TreeSHAP for the deployed XGBoost classifier.
+              Descriptor values are scaled before inference; the importance is
+              relative to the model input.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -168,12 +167,12 @@ export default function ExplainabilityPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <Fingerprint className="size-4 text-primary" />
-              Global Morgan-bit importance
+              TreeSHAP Morgan-bit importance
             </CardTitle>
             <CardDescription>
-              Top fingerprint bits by mean absolute SHAP. Bit-to-substructure
-              mapping is scheduled for S9; treat bit indices as model features,
-              not chemical mechanisms.
+              Top fingerprint bits by mean absolute TreeSHAP. Bit-to-substructure
+              mapping is the next explainability step; bit indices are model
+              features, not mechanisms.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -198,17 +197,18 @@ export default function ExplainabilityPage() {
         </CardHeader>
         <CardContent className="grid gap-3 text-[11px] leading-relaxed text-muted-foreground sm:grid-cols-3">
           <div className="rounded-lg border border-border/50 bg-background/30 p-3">
-            <p className="font-medium text-foreground">Exact, but linear</p>
+            <p className="font-medium text-foreground">Exact for the tree model</p>
             <p className="mt-1">
-              Shapley values are exact for a linear model. They explain the
-              model, not the biology.
+              TreeSHAP is exact for the deployed XGBoost classifier. It explains
+              the model, not the biology.
             </p>
           </div>
           <div className="rounded-lg border border-border/50 bg-background/30 p-3">
             <p className="font-medium text-foreground">Global vs local</p>
             <p className="mt-1">
-              This page shows average behaviour. Open the QSAR workspace to see
-              a single molecule&apos;s positive and negative contributions.
+              This page shows average behaviour. Local contributions in the QSAR
+              workspace currently use the linear fallback as an interpretable
+              surrogate.
             </p>
           </div>
           <div className="rounded-lg border border-border/50 bg-background/30 p-3">
@@ -225,28 +225,29 @@ export default function ExplainabilityPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm">
             <Info className="size-4 text-primary" />
-            What changes for tree ensembles
+            What remains
           </CardTitle>
           <CardDescription>
-            The current explanation is exact because the deployed model is
-            linear. Tree models will require TreeSHAP; neural models will
-            require an approximate method.
+            Uncertainty is now live through split conformal prediction. Local
+            TreeSHAP and chemical bit mapping remain the next explainability
+            steps.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2 text-[11px] leading-relaxed text-muted-foreground">
           <p>
-            <span className="text-foreground">TreeSHAP</span> — exact for tree
-            ensembles, exported with the model or implemented in TypeScript.
+            <span className="text-foreground">Conformal prediction</span> — 90%
+            prediction intervals for pIC50 and ADMET regression, plus conformal
+            classification sets in the QSAR workspace.
+          </p>
+          <p>
+            <span className="text-foreground">Local TreeSHAP</span> — a
+            TypeScript TreeSHAP implementation or precomputed per-molecule
+            explanations.
           </p>
           <p>
             <span className="text-foreground">Fingerprint attribution</span> —
-            map top Morgan bits to substructures with RDKit.js so the
-            explanation is chemical, not just a bit index.
-          </p>
-          <p>
-            <span className="text-foreground">Applicability domain</span> —
-            explanations are only meaningful inside the training chemical space;
-            out-of-domain molecules are flagged separately.
+            map top Morgan bits to substructures with RDKit.js so the explanation
+            becomes chemical, not just an index.
           </p>
           <Separator />
           <Button asChild size="sm" variant="outline">

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
+import admetSummary from "../../../../public/data/admet_summary.json";
 import qsarBaseline from "../../../../public/data/qsar_baseline_summary.json";
 import qsarBenchmark from "../../../../public/data/qsar_benchmark_summary.json";
 
@@ -49,13 +50,15 @@ const regressionRows = Object.entries(qsarBenchmark.regression.scaffold).map(
 
 const externalPredictions = qsarBenchmark.regression.scaffold.RandomForest.external;
 
-const admetRows = [
-  { endpoint: "AqSolDB", task: "Regression", metric: "MAE · RMSE · R²", status: "Queued" },
-  { endpoint: "Caco2_Wang", task: "Regression", metric: "MAE · RMSE · R²", status: "Queued" },
-  { endpoint: "CYP3A4_Veith", task: "Classification", metric: "ROC-AUC · PR-AUC · MCC", status: "Queued" },
-  { endpoint: "hERG", task: "Classification", metric: "ROC-AUC · PR-AUC · MCC", status: "Queued" },
-  { endpoint: "Ames", task: "Classification", metric: "ROC-AUC · PR-AUC · MCC", status: "Queued" },
-];
+const admetRows = admetSummary.endpoints.map((endpoint) => ({
+  endpoint: endpoint.name,
+  task: endpoint.task === "classification" ? "Classification" : "Regression",
+  metric:
+    endpoint.task === "classification"
+      ? `ROC-AUC ${endpoint.metrics.roc_auc?.toFixed(3) ?? "—"} · MCC ${endpoint.metrics.mcc?.toFixed(3) ?? "—"}`
+      : `RMSE ${endpoint.metrics.rmse?.toFixed(3) ?? "—"} · R² ${endpoint.metrics.r2?.toFixed(3) ?? "—"}`,
+  status: "Measured",
+}));
 
 const auditRows = [
   {
@@ -109,9 +112,9 @@ export default function BenchmarksPage() {
             Results, not placeholders.
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Measured metrics from the S1 audit and the six-model QSAR benchmark.
-            Pending ADMET rows remain empty until their gate produces a
-            reproducible artifact.
+            Measured metrics from the S1 audit, the six-model QSAR benchmark and
+            five ADMET endpoints. New endpoints appear only after their gate
+            produces a reproducible artifact.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -315,8 +318,8 @@ export default function BenchmarksPage() {
               ADMET endpoint matrix
             </CardTitle>
             <CardDescription>
-              Endpoint-specific models. No universal ADMET model will be
-              presented.
+              Five endpoint-specific LightGBM models on official TDC splits. The
+              hERG dataset is small; its metrics carry a small-data caveat.
             </CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
@@ -336,7 +339,10 @@ export default function BenchmarksPage() {
                     <td className="py-2.5 pr-4 text-muted-foreground">{row.task}</td>
                     <td className="py-2.5 pr-4 text-[10px] text-muted-foreground">{row.metric}</td>
                     <td className="py-2.5">
-                      <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
+                      <Badge
+                        variant={row.status === "Measured" ? "success" : "outline"}
+                        className="px-1.5 py-0 text-[9px]"
+                      >
                         {row.status}
                       </Badge>
                     </td>
@@ -456,8 +462,8 @@ export default function BenchmarksPage() {
         <CardContent className="flex flex-col gap-2 p-4 text-[11px] leading-relaxed text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             <span className="font-medium text-amber-600 dark:text-amber-300">No fabricated results.</span>{" "}
-            The baseline row is measured; pending rows remain empty until their
-            gate produces a reproducible benchmark artifact.
+            Every displayed row is measured. The hERG endpoint is small and its
+            metrics carry a small-data caveat.
           </p>
           <Button asChild size="sm" variant="outline">
             <Link href="/explorer">

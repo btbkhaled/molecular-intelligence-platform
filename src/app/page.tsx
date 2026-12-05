@@ -124,9 +124,9 @@ const statusRows = [
   },
   {
     module: "ADMET Engine",
-    status: "In progress",
-    variant: "warning" as const,
-    evidence: "TDC endpoint audit · 4–5 endpoints planned",
+    status: "Live",
+    variant: "success" as const,
+    evidence: "5 endpoints · ONNX · calibration · applicability domain",
   },
   {
     module: "Explainability",
@@ -136,9 +136,15 @@ const statusRows = [
   },
   {
     module: "Candidate Ranking",
-    status: "Planned",
-    variant: "outline" as const,
-    evidence: "Weights · hard filters · sensitivity analysis",
+    status: "Live",
+    variant: "success" as const,
+    evidence: "QSAR + ADMET · weights · stability · HTML/CSV",
+  },
+  {
+    module: "Research Reports",
+    status: "Live exports",
+    variant: "success" as const,
+    evidence: "Ranking HTML/CSV · molecule JSON · benchmark evidence",
   },
 ];
 

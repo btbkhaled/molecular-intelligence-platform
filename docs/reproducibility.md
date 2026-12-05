@@ -108,12 +108,38 @@ public/models/egfr/onnx/xgboost_classifier.onnx
 public/models/egfr/onnx/lightgbm_regressor.onnx
 public/models/egfr/onnx/qsar_tree_spec.json
 public/models/egfr/onnx/tree_training_fingerprints.bin
+public/data/qsar_tree_shap.json
 reports/benchmarks/onnx_export_spike.json
 ```
 
 The XGBoost classifier is 342 KB (max |Δ| 2.4e-7 vs Python). The LightGBM
-regressor is 677 KB (max |Δ| 0.027 pIC50). Random Forest is exported for
-evidence but is 74 MB and therefore not browser-deployed.
+regressor is 677 KB (max |Δ| 0.027 pIC50). The tree spec includes split
+conformal calibration quantiles for the pIC50 interval and the classification
+set. Global TreeSHAP is computed on a 1,000-molecule training sample. Random
+Forest is exported for evidence but is 74 MB and therefore not browser-deployed.
+
+## ADMET benchmark v1
+
+```bash
+cd research
+uv sync --extra ml
+uv run python scripts/train_admet_benchmark.py
+```
+
+Artifacts:
+
+```text
+public/models/admet/*.onnx
+public/models/admet/admet_spec.json
+public/models/admet/*_fingerprints.bin
+reports/benchmarks/admet_benchmark_v1.json
+public/data/admet_summary.json
+docs/model_cards/admet_benchmark_v1.md
+```
+
+Five endpoints are trained on official TDC splits after InChIKey deduplication
+and cross-split leakage checks. The classifier ONNX graphs have the malformed
+`label` output removed; probabilities are calibrated in the browser.
 
 ## Model experiments (planned)
 

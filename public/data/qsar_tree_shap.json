@@ -1,0 +1,150 @@
+{
+  "model": "XGBoost classifier",
+  "method": "TreeSHAP",
+  "n_samples": 1000,
+  "base_value_log_odds": 1.6545093059539795,
+  "descriptors": [
+    {
+      "key": "CrippenClogP",
+      "label": "cLogP",
+      "mean_abs_shap": 0.10618799924850464
+    },
+    {
+      "key": "tpsa",
+      "label": "TPSA",
+      "mean_abs_shap": 0.08258453011512756
+    },
+    {
+      "key": "FractionCSP3",
+      "label": "Fraction Csp3",
+      "mean_abs_shap": 0.07301400601863861
+    },
+    {
+      "key": "labuteASA",
+      "label": "Labute ASA",
+      "mean_abs_shap": 0.06930466741323471
+    },
+    {
+      "key": "amw",
+      "label": "Molecular weight",
+      "mean_abs_shap": 0.06651899963617325
+    },
+    {
+      "key": "NumHeteroatoms",
+      "label": "Heteroatoms",
+      "mean_abs_shap": 0.058647528290748596
+    },
+    {
+      "key": "NumRotatableBonds",
+      "label": "Rotatable bonds",
+      "mean_abs_shap": 0.03623278811573982
+    },
+    {
+      "key": "lipinskiHBA",
+      "label": "H-bond acceptors",
+      "mean_abs_shap": 0.032516445964574814
+    },
+    {
+      "key": "NumHeavyAtoms",
+      "label": "Heavy atoms",
+      "mean_abs_shap": 0.02873995155096054
+    },
+    {
+      "key": "lipinskiHBD",
+      "label": "H-bond donors",
+      "mean_abs_shap": 0.023815961554646492
+    },
+    {
+      "key": "NumRings",
+      "label": "Rings",
+      "mean_abs_shap": 0.011794481426477432
+    },
+    {
+      "key": "NumAromaticRings",
+      "label": "Aromatic rings",
+      "mean_abs_shap": 0.007124221883714199
+    }
+  ],
+  "morgan_bits": [
+    {
+      "bit": 1452,
+      "mean_abs_shap": 0.31539052724838257
+    },
+    {
+      "bit": 1367,
+      "mean_abs_shap": 0.30870842933654785
+    },
+    {
+      "bit": 1588,
+      "mean_abs_shap": 0.307415246963501
+    },
+    {
+      "bit": 489,
+      "mean_abs_shap": 0.17977279424667358
+    },
+    {
+      "bit": 130,
+      "mean_abs_shap": 0.17377622425556183
+    },
+    {
+      "bit": 875,
+      "mean_abs_shap": 0.15896156430244446
+    },
+    {
+      "bit": 228,
+      "mean_abs_shap": 0.11772196739912033
+    },
+    {
+      "bit": 1366,
+      "mean_abs_shap": 0.09192521125078201
+    },
+    {
+      "bit": 1410,
+      "mean_abs_shap": 0.06407570093870163
+    },
+    {
+      "bit": 378,
+      "mean_abs_shap": 0.05685355141758919
+    },
+    {
+      "bit": 687,
+      "mean_abs_shap": 0.05597813054919243
+    },
+    {
+      "bit": 1226,
+      "mean_abs_shap": 0.05510886386036873
+    },
+    {
+      "bit": 579,
+      "mean_abs_shap": 0.05006958171725273
+    },
+    {
+      "bit": 1910,
+      "mean_abs_shap": 0.042298324406147
+    },
+    {
+      "bit": 715,
+      "mean_abs_shap": 0.04199786111712456
+    },
+    {
+      "bit": 1291,
+      "mean_abs_shap": 0.04090772569179535
+    },
+    {
+      "bit": 1905,
+      "mean_abs_shap": 0.04013935849070549
+    },
+    {
+      "bit": 1765,
+      "mean_abs_shap": 0.03955095261335373
+    },
+    {
+      "bit": 959,
+      "mean_abs_shap": 0.0392141155898571
+    },
+    {
+      "bit": 1477,
+      "mean_abs_shap": 0.038706012070178986
+    }
+  ]
+}

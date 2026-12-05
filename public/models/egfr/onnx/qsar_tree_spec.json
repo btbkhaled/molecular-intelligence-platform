@@ -145,6 +145,13 @@
       "validation_sensitivity": 0.7033248081841432,
       "validation_specificity": 0.6385542168674698
     },
+    "conformal": {
+      "method": "split_conformal_probability",
+      "coverage": 0.9,
+      "alpha": 0.1,
+      "q": 0.7508292198181152,
+      "n_calibration": 474
+    },
     "training": {
       "n_train": 4924,
       "n_val": 474,
@@ -191,6 +198,14 @@
       "r2": 0.5179711776419469,
       "pearson": 0.7226086949556173,
       "spearman": 0.7289507438382039
+    },
+    "conformal": {
+      "method": "split_conformal_absolute_error",
+      "coverage": 0.9,
+      "alpha": 0.1,
+      "q": 1.4097245188590746,
+      "n_calibration": 633,
+      "unit": "pIC50"
     },
     "training": {
       "n_train": 5412,

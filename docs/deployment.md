@@ -52,6 +52,10 @@ deployments persist and can use a custom domain.
 | `/models/egfr/onnx/tree_training_fingerprints.bin` | Tree applicability-domain fingerprints |
 | `/data/qsar_baseline_summary.json` | Linear baseline benchmark summary |
 | `/data/qsar_benchmark_summary.json` | Six-model QSAR benchmark summary |
+| `/models/admet/*.onnx` | Five ADMET endpoint models (0.2–0.7 MB each) |
+| `/models/admet/admet_spec.json` | ADMET feature scalers, calibration, metrics, AD |
+| `/models/admet/*_fingerprints.bin` | Per-endpoint applicability-domain fingerprints |
+| `/data/admet_summary.json` | ADMET benchmark summary |
 | `/ort/*` | ONNX Runtime Web WASM assets, copied by `postinstall` |
 
 The RDKit and ONNX Runtime WASM binaries are gitignored and recreated during
