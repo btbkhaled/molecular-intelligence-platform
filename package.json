@@ -12,7 +12,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "copy:wasm": "node scripts/copy-wasm.mjs",
+    "deploy:preview": "pnpm dlx vercel@latest deploy",
+    "deploy:prod": "pnpm dlx vercel@latest deploy --prod",
     "postinstall": "node scripts/copy-wasm.mjs"
   },
   "dependencies": {
