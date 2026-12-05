@@ -7,6 +7,7 @@ COPY scripts ./scripts
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+ENV BUILD_STANDALONE=true
 RUN pnpm build
 
 FROM node:22-alpine AS runner
