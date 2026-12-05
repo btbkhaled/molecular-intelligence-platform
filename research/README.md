@@ -67,6 +67,24 @@ The GO/NO-GO criteria for EGFR are:
 
 If the audit fails, the fallback target is acetylcholinesterase (`CHEMBL220`).
 
+## TDC endpoint audit
+
+PyTDC currently pins an older RDKit than the QSAR pipeline, so the TDC audit
+runs in an isolated environment instead of the main `research/.venv`:
+
+```bash
+cd research
+uv run --no-project \
+  --with pytdc --with 'setuptools<81' \
+  --with pandas --with pyarrow \
+  python scripts/audit_tdc.py
+```
+
+This writes `research/artifacts/tdc/` and
+`docs/data_cards/tdc_endpoints.md`. PyTDC also caches raw `.tab` files in
+`research/data/` (gitignored). The main research environment keeps RDKit
+2025.3.6 for the QSAR pipeline.
+
 ## Deployable QSAR baseline
 
 The first model validates the full Python → TypeScript path:

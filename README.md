@@ -184,6 +184,7 @@ Next.js prints the available port (for example, 3001).
 Useful commands:
 
 ```bash
+pnpm check       # typecheck + lint + tests + production build
 pnpm test        # unit tests
 pnpm typecheck   # strict TypeScript
 pnpm lint        # ESLint
@@ -193,6 +194,24 @@ pnpm copy:wasm   # refresh the RDKit WASM asset from node_modules
 
 The RDKit WASM binary is copied from `node_modules` by the `postinstall` hook
 and is intentionally gitignored. Vercel runs the same hook during deployment.
+
+### Vercel preview
+
+```bash
+pnpm deploy:preview
+```
+
+This creates an anonymous temporary deployment and prints a claim URL. The
+preview has been verified end-to-end (landing, Explorer, QSAR inference,
+Explainability). For production:
+
+```bash
+pnpm dlx vercel@latest login
+pnpm dlx vercel@latest link
+pnpm deploy:prod
+```
+
+See [`docs/deployment.md`](docs/deployment.md) for details.
 
 ---
 

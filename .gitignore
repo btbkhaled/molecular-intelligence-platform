@@ -46,6 +46,7 @@ next-env.d.ts
 # research (offline Python pipeline)
 /research/.venv/
 /research/artifacts/
+/research/data/
 /research/.pytest_cache/
 /research/.ruff_cache/
 /research/**/__pycache__/
