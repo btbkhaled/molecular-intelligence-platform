@@ -20,6 +20,8 @@ explainable candidate prioritization.
 > clinical evidence. This platform does not replace wet-lab validation,
 > regulatory review or medical judgment.
 
+**Live demo:** <https://molecular-intelligence-platform.vercel.app>
+
 **V1 status:** 13/13 acceptance criteria evidenced · [checklist](docs/acceptance.md) ·
 [scientific report](reports/scientific_report.md) ·
 [portfolio & marketing kit](marketing/README.md).
@@ -38,6 +40,37 @@ built around one defensible question:
 The first release focuses on **EGFR (`CHEMBL203`)** as a QSAR case study. The
 S1 audit passed: after strict filtering, the dataset contains **6,557 unique
 molecules**, **2,432 Murcko scaffolds**, **807 assays** and **643 documents**.
+
+---
+
+## Presentation of the tool
+
+**Try it live:** <https://molecular-intelligence-platform.vercel.app>
+
+<p align="center">
+  <a href="https://molecular-intelligence-platform.vercel.app">
+    <img src="marketing/screenshots/01-landing.png" alt="Molecular Intelligence Platform landing page" width="100%" />
+  </a>
+</p>
+
+| QSAR Engine | ADMET Engine |
+|:---:|:---:|
+| <img src="marketing/screenshots/05-qsar.png" alt="QSAR Engine with conformal interval and applicability domain" width="100%" /> | <img src="marketing/screenshots/06-admet.png" alt="ADMET Engine with five endpoints" width="100%" /> |
+| **QSAR** — XGBoost + LightGBM via ONNX, applicability domain and a 90% conformal interval. | **ADMET** — five endpoints with calibration, applicability domain and conformal flags. |
+
+| Candidate Ranking | Explainability |
+|:---:|:---:|
+| <img src="marketing/screenshots/08-ranking.png" alt="Candidate Ranking workspace" width="100%" /> | <img src="marketing/screenshots/07-explainability.png" alt="Global TreeSHAP explanations" width="100%" /> |
+| **Ranking** — configurable weights, hard filters, stability analysis and HTML/CSV export. | **Explainability** — global TreeSHAP, base value, descriptor and Morgan-bit importance. |
+
+---
+
+### Full product gallery
+
+All 12 production screenshots, the launch/social card, LinkedIn and X copy, the
+portfolio blurbs and the 90-second demo script live in the marketing kit:
+
+**→ [Open the full marketing README](marketing/README.md)**
 
 ---
 
