@@ -112,16 +112,16 @@ export function Sidebar({
         <div className="rounded-xl border border-border/70 bg-background/40 p-3">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-foreground">Scientific build</span>
-            <span className="font-mono text-[10px] text-muted-foreground">v0.1.0</span>
+            <span className="font-mono text-[10px] text-muted-foreground">v1.0.0</span>
           </div>
           <div className="mt-3 flex items-center justify-between text-[10px] text-muted-foreground">
-            <span>S1 · GO · QSAR baseline</span>
-            <span>14 weeks</span>
+            <span>V1 · complete · 13/13</span>
+            <span>QSAR + ADMET</span>
           </div>
-          <Progress value={22} className="mt-2 h-1" />
+          <Progress value={100} className="mt-2 h-1" />
           <div className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground">
             <CircleDot className="size-3 text-emerald-400" />
-            <span>Local-first · Vercel-ready</span>
+            <span>Local-first · Docker · CI</span>
           </div>
         </div>
         <Link

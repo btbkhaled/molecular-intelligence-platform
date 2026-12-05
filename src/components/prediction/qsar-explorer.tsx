@@ -437,7 +437,7 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
               </p>
               <p className="text-[10px] text-muted-foreground/70">
                 {tree
-                  ? "XGBoost + LightGBM are live through ONNX Runtime Web. TreeSHAP and conformal prediction intervals remain Phase 4."
+                  ? "XGBoost + LightGBM are live through ONNX Runtime Web. Conformal intervals, applicability domain and global TreeSHAP are available."
                   : "Linear fallback active. The ONNX tree models are unavailable in this browser session."}
               </p>
             </CardContent>
@@ -620,7 +620,7 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                   <CardTitle className="text-sm">Why this prediction?</CardTitle>
                   <CardDescription>
                     {result.engine === "tree"
-                      ? "TreeSHAP for the deployed tree model is scheduled for Phase 4. The contributions below come from the linear baseline as an interpretable surrogate: coefficient × (feature value − training mean)."
+                      ? "Local contributions come from the linear baseline as an interpretable surrogate: coefficient × (feature value − training mean). Global TreeSHAP for the deployed XGBoost classifier is on the Explainability page."
                       : "Linear SHAP: coefficient × (feature value − training mean) for the classification model. Positive values push toward active; negative values push toward inactive."}
                   </CardDescription>
                 </CardHeader>

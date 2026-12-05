@@ -27,7 +27,7 @@ const endpointRows = [
   ["Activity", "IC50 with pChEMBL value, standard_flag=1, exact relation"],
   ["Assays", "Biochemical single-protein, confidence ≥ 8, no mutants, no cell-based"],
   ["Deduplication", "Standardized InChIKey; median pIC50 per molecule; IQR flag"],
-  ["Classification", "Active pIC50 ≥ 6.0; inactive ≤ 5.0; intermediate excluded"],
+  ["Classification", "Active pIC50 ≥ 6.0; inactive ≤ 5.5; intermediate excluded"],
   ["Regression", "All exact pIC50 values after deduplication"],
 ];
 
@@ -46,7 +46,7 @@ const splitRows = [
   },
   {
     split: "External",
-    purpose: "Approved-drug holdout and temporal holdout",
+    purpose: "Approved-drug holdout",
     risk: "Small but independent; never used for tuning",
     icon: ShieldCheck,
   },

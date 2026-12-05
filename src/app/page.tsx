@@ -132,7 +132,7 @@ const statusRows = [
     module: "Explainability",
     status: "Live global",
     variant: "success" as const,
-    evidence: "Linear SHAP · descriptor/bit importance · local views in QSAR",
+    evidence: "TreeSHAP · base value · descriptor/bit importance · local surrogate",
   },
   {
     module: "Candidate Ranking",

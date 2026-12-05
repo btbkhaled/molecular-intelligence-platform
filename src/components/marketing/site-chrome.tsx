@@ -106,7 +106,7 @@ export function SiteFooter() {
       <div className="border-t border-border/50 px-4 py-5 sm:px-6 lg:px-8">
         <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2 text-[10px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Molecular Intelligence Platform. Code MIT · data licenses documented separately.</p>
-          <p className="font-mono">EGFR · CHEMBL203 · scaffold-validated · v0.1.0</p>
+          <p className="font-mono">EGFR · CHEMBL203 · scaffold-validated · v1.0.0</p>
         </div>
       </div>
     </footer>

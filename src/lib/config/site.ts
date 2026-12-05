@@ -11,7 +11,7 @@ export const siteConfig = {
   },
   researchUseOnly:
     "Research use only. Predictions are hypotheses, not experimental or clinical evidence.",
-  version: "0.1.0",
+  version: "1.0.0",
 } as const;
 
 export const platformStats = [
