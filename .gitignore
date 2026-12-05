@@ -61,6 +61,10 @@ next-env.d.ts
 
 # model binaries
 /models/artifacts/
+/public/models/**/onnx/*.onnx
+!/public/models/egfr/onnx/xgboost_classifier.onnx
+!/public/models/egfr/onnx/lightgbm_regressor.onnx
+/public/ort/
 
 # experiment runs
 /experiments/runs/

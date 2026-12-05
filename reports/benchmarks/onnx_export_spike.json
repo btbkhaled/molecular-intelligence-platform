@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-05T03:41:05.311653+00:00",
+  "xgboost_classifier": {
+    "status": "ok",
+    "path": "public/models/egfr/onnx/xgboost_classifier.onnx",
+    "bytes": 350292,
+    "browser_friendly": true,
+    "parity": {
+      "max_abs_diff": 2.384185791015625e-07,
+      "mean_abs_diff": 3.726960784433686e-08,
+      "onnx_output_names": [
+        "label",
+        "probabilities"
+      ],
+      "prediction_head": [
+        0.9247158765792847,
+        0.9560996294021606,
+        0.9666227102279663,
+        0.9725221991539001,
+        0.7652044296264648
+      ],
+      "reference_head": [
+        0.9247158765792847,
+        0.9560996294021606,
+        0.9666228294372559,
+        0.9725223183631897,
+        0.7652044892311096
+      ]
+    }
+  },
+  "lightgbm_classifier": {
+    "status": "error",
+    "error": "AttributeError(\"'list' object has no attribute 'ndim'\")"
+  },
+  "lightgbm_regressor": {
+    "status": "ok",
+    "path": "public/models/egfr/onnx/lightgbm_regressor.onnx",
+    "bytes": 693747,
+    "browser_friendly": true,
+    "parity": {
+      "max_abs_diff": 0.027149062060956908,
+      "mean_abs_diff": 0.0001487181973699261,
+      "onnx_output_names": [
+        "variable"
+      ],
+      "prediction_head": [
+        7.359598636627197,
+        7.683774471282959,
+        7.220339775085449,
+        9.475364685058594,
+        7.454339981079102
+      ],
+      "reference_head": [
+        7.359598699370427,
+        7.704378912385057,
+        7.193190713024492,
+        9.475364359932755,
+        7.4543395917463195
+      ]
+    }
+  },
+  "random_forest_regressor": {
+    "status": "ok",
+    "path": "public/models/egfr/onnx/random_forest_regressor.onnx",
+    "bytes": 73911297,
+    "browser_friendly": false,
+    "parity": {
+      "max_abs_diff": 2.296278198699042e-06,
+      "mean_abs_diff": 4.1345991622077216e-07,
+      "onnx_output_names": [
+        "variable"
+      ],
+      "prediction_head": [
+        7.327881813049316,
+        7.802515506744385,
+        7.276900291442871,
+        9.865117073059082,
+        7.453516483306885
+      ],
+      "reference_head": [
+        7.327882222222233,
+        7.802515555555563,
+        7.276899999999999,
+        9.865116666666667,
+        7.453516666666677
+      ]
+    }
+  },
+  "tree_spec": {
+    "path": "public/models/egfr/onnx/qsar_tree_spec.json",
+    "fingerprints": "public/models/egfr/onnx/tree_training_fingerprints.bin",
+    "fingerprints_bytes": 1580032,
+    "applicability_domain": {
+      "method": "max_morgan_tanimoto",
+      "sample_size": 500,
+      "in_domain_threshold": 0.5503844618797302,
+      "out_domain_threshold": 0.2857142984867096,
+      "median_max_similarity": 0.8357186317443848
+    }
+  }
+}

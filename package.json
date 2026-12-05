@@ -16,7 +16,7 @@
     "copy:wasm": "node scripts/copy-wasm.mjs",
     "deploy:preview": "pnpm dlx vercel@latest deploy --temporary --yes --project molecular-intelligence-platform --create-if-missing",
     "deploy:prod": "pnpm dlx vercel@latest deploy --prod",
-    "postinstall": "node scripts/copy-wasm.mjs"
+    "postinstall": "node scripts/copy-wasm.mjs && node scripts/copy-ort.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

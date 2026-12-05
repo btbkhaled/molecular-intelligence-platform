@@ -74,6 +74,47 @@ descriptor scalers are fitted on the training split only. The applicability
 domain is computed from the classification training fingerprints, because the
 classifier drives the deployed activity call.
 
+## QSAR benchmark v1
+
+```bash
+cd research
+uv sync --extra ml
+uv run python scripts/train_qsar_benchmark.py
+```
+
+Artifacts:
+
+```text
+reports/benchmarks/qsar_benchmark_v1.json
+public/data/qsar_benchmark_summary.json
+docs/model_cards/qsar_benchmark_v1.md
+```
+
+The benchmark covers Dummy, logistic/ridge, Random Forest, XGBoost, LightGBM
+and MLP on random and Murcko scaffold splits, plus a six-drug external holdout.
+
+## ONNX deployment export
+
+```bash
+cd research
+uv sync --extra ml
+uv run python scripts/export_qsar_onnx.py
+```
+
+Artifacts:
+
+```text
+public/models/egfr/onnx/xgboost_classifier.onnx
+public/models/egfr/onnx/lightgbm_regressor.onnx
+public/models/egfr/onnx/qsar_tree_spec.json
+public/models/egfr/onnx/tree_training_fingerprints.bin
+reports/benchmarks/onnx_export_spike.json
+```
+
+The XGBoost classifier is 342 KB (max |Δ| 2.4e-7 vs Python). The LightGBM
+regressor is 677 KB (max |Δ| 0.027 pIC50). Random Forest is exported for
+evidence but is 74 MB and therefore not browser-deployed.
+
 ## Model experiments (planned)
 
 Every model run will record:

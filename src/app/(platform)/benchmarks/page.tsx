@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 
 import qsarBaseline from "../../../../public/data/qsar_baseline_summary.json";
+import qsarBenchmark from "../../../../public/data/qsar_benchmark_summary.json";
 
 export const metadata: Metadata = {
   title: "Benchmark Center",
@@ -18,19 +19,35 @@ export const metadata: Metadata = {
 const baselineClassification = qsarBaseline.classification.scaffold.test;
 const baselineRegression = qsarBaseline.regression.scaffold.test;
 
-const qsarRows = [
-  { model: "Dummy classifier", role: "Minimum baseline", metrics: null, status: "Pending S5" },
-  {
-    model: "Logistic regression",
-    role: "Deployed baseline",
-    metrics: baselineClassification,
-    status: "Measured",
-  },
-  { model: "Random forest", role: "Non-linear baseline", metrics: null, status: "Pending S5" },
-  { model: "XGBoost", role: "Gradient boosting", metrics: null, status: "Pending S5" },
-  { model: "LightGBM", role: "Gradient boosting", metrics: null, status: "Pending S5" },
-  { model: "MLP", role: "Neural baseline", metrics: null, status: "Pending S5" },
-];
+const classificationRows = Object.entries(qsarBenchmark.classification.scaffold).map(
+  ([model, result]) => ({
+    model,
+    role:
+      model === "LogisticRegression"
+        ? "Linear fallback"
+        : model === "XGBoost"
+          ? "Deployed classifier"
+          : model === "Dummy"
+            ? "Minimum baseline"
+            : "Benchmark",
+    metrics: result.test,
+  }),
+);
+
+const regressionRows = Object.entries(qsarBenchmark.regression.scaffold).map(
+  ([model, result]) => ({
+    model,
+    role:
+      model === "RandomForest"
+        ? "Best scaffold · 74 MB ONNX"
+        : model === "LightGBM"
+          ? "Deployed regressor"
+          : "Benchmark",
+    metrics: result.test,
+  }),
+);
+
+const externalPredictions = qsarBenchmark.regression.scaffold.RandomForest.external;
 
 const admetRows = [
   { endpoint: "AqSolDB", task: "Regression", metric: "MAE · RMSE · R²", status: "Queued" },
@@ -84,14 +101,17 @@ export default function BenchmarksPage() {
               <GitCompareArrows className="size-3" />
               S1 complete · GO
             </Badge>
+            <Badge variant="secondary" className="font-mono text-[10px]">
+              QSAR benchmark v1
+            </Badge>
           </div>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
             Results, not placeholders.
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            This page will only display measured metrics. Until the models are
-            trained, the tables show the protocol and the pending gates — not
-            invented numbers.
+            Measured metrics from the S1 audit and the six-model QSAR benchmark.
+            Pending ADMET rows remain empty until their gate produces a
+            reproducible artifact.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -204,12 +224,12 @@ export default function BenchmarksPage() {
             <div>
               <CardTitle className="flex items-center gap-2 text-sm">
                 <Check className="size-4 text-primary" />
-                Live baseline — logistic regression + ridge
+                Linear fallback — logistic regression + ridge
               </CardTitle>
               <CardDescription>
                 Measured on the scaffold test set ({baselineClassification.n} molecules,{" "}
-                {(baselineClassification.prevalence * 100).toFixed(1)}% active). These are
-                real numbers from the exported model artifact.
+                {(baselineClassification.prevalence * 100).toFixed(1)}% active). Still
+                live as a fallback and as the linear SHAP surrogate for the tree model.
               </CardDescription>
             </div>
             <Badge variant="success" className="w-fit gap-1.5">
@@ -238,49 +258,53 @@ export default function BenchmarksPage() {
               QSAR benchmark matrix
             </CardTitle>
             <CardDescription>
-              Logistic regression is the deployed baseline; remaining models are
-              pending S5. Every model will be evaluated on the same splits, with
-              scaffold results as the primary generalization estimate.
+              Six models on the same Murcko scaffold split. XGBoost is deployed
+              through ONNX; logistic regression remains the linear fallback.
             </CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-xs">
+            <table className="w-full min-w-[640px] text-left text-xs">
               <thead>
                 <tr className="border-b border-border/60 text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70">
                   <th className="pb-2 pr-4 font-medium">Model</th>
-                  <th className="pb-2 pr-4 font-medium">Role</th>
                   <th className="pb-2 pr-4 font-medium">ROC-AUC</th>
                   <th className="pb-2 pr-4 font-medium">PR-AUC</th>
                   <th className="pb-2 pr-4 font-medium">MCC</th>
-                  <th className="pb-2 font-medium">Status</th>
+                  <th className="pb-2 pr-4 font-medium">Recall</th>
+                  <th className="pb-2 font-medium">Specificity</th>
                 </tr>
               </thead>
               <tbody>
-                {qsarRows.map((row) => (
+                {classificationRows.map((row) => (
                   <tr key={row.model} className="border-b border-border/40 last:border-b-0">
-                    <td className="py-2.5 pr-4 font-medium text-foreground">{row.model}</td>
-                    <td className="py-2.5 pr-4 text-muted-foreground">{row.role}</td>
-                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
-                      {row.metrics ? row.metrics.roc_auc.toFixed(3) : "—"}
+                    <td className="py-2.5 pr-4">
+                      <p className="font-medium text-foreground">{row.model}</p>
+                      <p className="text-[9px] text-muted-foreground">{row.role}</p>
                     </td>
                     <td className="py-2.5 pr-4 font-mono text-muted-foreground">
-                      {row.metrics ? row.metrics.pr_auc.toFixed(3) : "—"}
+                      {row.metrics.roc_auc.toFixed(3)}
                     </td>
                     <td className="py-2.5 pr-4 font-mono text-muted-foreground">
-                      {row.metrics ? row.metrics.mcc.toFixed(3) : "—"}
+                      {row.metrics.pr_auc.toFixed(3)}
                     </td>
-                    <td className="py-2.5">
-                      <Badge
-                        variant={row.status === "Measured" ? "success" : "outline"}
-                        className="px-1.5 py-0 text-[9px]"
-                      >
-                        {row.status}
-                      </Badge>
+                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
+                      {row.metrics.mcc.toFixed(3)}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
+                      {row.metrics.recall.toFixed(3)}
+                    </td>
+                    <td className="py-2.5 font-mono text-muted-foreground">
+                      {row.metrics.specificity.toFixed(3)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+              Scaffold test set · decision threshold selected on validation with
+              sensitivity ≥ 70%. Random-split results are more optimistic and
+              are reported in the model card.
+            </p>
           </CardContent>
         </Card>
 
@@ -320,6 +344,110 @@ export default function BenchmarksPage() {
                 ))}
               </tbody>
             </table>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+        <Card className="bg-card/60">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <BarChart3 className="size-4 text-primary" />
+              Regression — scaffold split
+            </CardTitle>
+            <CardDescription>
+              Same features and splits as the classification benchmark. Random
+              Forest is the best scaffold regressor.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-border/60 text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70">
+                  <th className="pb-2 pr-4 font-medium">Model</th>
+                  <th className="pb-2 pr-4 font-medium">MAE</th>
+                  <th className="pb-2 pr-4 font-medium">RMSE</th>
+                  <th className="pb-2 pr-4 font-medium">R²</th>
+                  <th className="pb-2 font-medium">Spearman</th>
+                </tr>
+              </thead>
+              <tbody>
+                {regressionRows.map((row) => (
+                  <tr key={row.model} className="border-b border-border/40 last:border-b-0">
+                    <td className="py-2.5 pr-4">
+                      <p className="font-medium text-foreground">{row.model}</p>
+                      <p className="text-[9px] text-muted-foreground">{row.role}</p>
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
+                      {row.metrics.mae.toFixed(3)}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
+                      {row.metrics.rmse.toFixed(3)}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-muted-foreground">
+                      {row.metrics.r2.toFixed(3)}
+                    </td>
+                    <td className="py-2.5 font-mono text-muted-foreground">
+                      {typeof row.metrics.spearman === "number"
+                        ? row.metrics.spearman.toFixed(3)
+                        : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card/60">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <Target className="size-4 text-primary" />
+              External drug holdout
+            </CardTitle>
+            <CardDescription>
+              Six approved EGFR inhibitors held out from all splits. Random
+              Forest regression predictions; descriptive only.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="overflow-x-auto">
+            <table className="w-full min-w-[420px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-border/60 text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70">
+                  <th className="pb-2 pr-3 font-medium">Drug</th>
+                  <th className="pb-2 pr-3 font-medium">Observed</th>
+                  <th className="pb-2 pr-3 font-medium">Predicted</th>
+                  <th className="pb-2 font-medium">Δ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {externalPredictions.map((item) => (
+                  <tr key={item.id} className="border-b border-border/40 last:border-b-0">
+                    <td className="py-2 pr-3 text-[10px] text-foreground">{item.name}</td>
+                    <td className="py-2 pr-3 font-mono text-[10px]">
+                      {item.observed_pIC50.toFixed(2)}
+                    </td>
+                    <td className="py-2 pr-3 font-mono text-[10px]">
+                      {item.predicted_pIC50.toFixed(2)}
+                    </td>
+                    <td
+                      className={
+                        Math.abs(item.error) > 1
+                          ? "py-2 font-mono text-[10px] text-rose-600 dark:text-rose-300"
+                          : "py-2 font-mono text-[10px] text-muted-foreground"
+                      }
+                    >
+                      {item.error > 0 ? "+" : ""}
+                      {item.error.toFixed(2)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+              Mobocertinib (observed 10.65) is strongly underpredicted. This is a
+              useful external failure mode, not a hidden result.
+            </p>
           </CardContent>
         </Card>
       </div>

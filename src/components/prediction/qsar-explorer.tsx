@@ -9,6 +9,7 @@ import {
   BarChart3,
   Check,
   Clock3,
+  Cpu,
   FlaskConical,
   GitCompareArrows,
   Info,
@@ -28,6 +29,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { moleculeExamples } from "@/lib/chem/examples";
 import { recolorMoleculeSvg } from "@/lib/chem/svg";
 import { useRDKit } from "@/lib/chem/use-rdkit";
+import {
+  loadTreeQsar,
+  predictTree,
+  type TreeQsar,
+} from "@/lib/ml/onnx-qsar";
 import {
   adLabel,
   buildFeatureVector,
@@ -50,9 +56,11 @@ type QsarResult = {
   svg: string;
   rawDescriptors: Record<string, number>;
   probability: number;
+  rawProbability: number | null;
   pIC50: number;
   ad: ApplicabilityDomain;
   contributions: { descriptors: Contribution[]; bits: Contribution[] };
+  engine: "tree" | "linear";
 };
 
 export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
@@ -64,6 +72,9 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
   const [model, setModel] = React.useState<QsarModel | null>(null);
   const [trainingFingerprints, setTrainingFingerprints] = React.useState<Uint8Array | null>(null);
   const [artifactError, setArtifactError] = React.useState<string | null>(null);
+  const [tree, setTree] = React.useState<TreeQsar | null>(null);
+  const [treeError, setTreeError] = React.useState<string | null>(null);
+  const [treeLoading, setTreeLoading] = React.useState(true);
   const [result, setResult] = React.useState<QsarResult | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
@@ -86,6 +97,31 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
             cause instanceof Error ? cause.message : "Unable to load the QSAR artifacts.",
           );
         }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    let active = true;
+
+    loadTreeQsar()
+      .then((loadedTree) => {
+        if (active) setTree(loadedTree);
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setTreeError(
+            cause instanceof Error
+              ? cause.message
+              : "Tree model unavailable; using the linear baseline.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setTreeLoading(false);
       });
 
     return () => {
@@ -141,8 +177,12 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
         );
 
         const classification = predictClassification(model, classificationFeatures);
-        const pIC50 = predictRegression(model, regressionFeatures);
-        const ad = computeApplicabilityDomain(morganBytes, trainingFingerprints, model);
+        const linearPIC50 = predictRegression(model, regressionFeatures);
+        const linearAd = computeApplicabilityDomain(
+          morganBytes,
+          trainingFingerprints,
+          model,
+        );
         const contributions = topContributions(
           model.classification.coefficients,
           classificationFeatures,
@@ -151,14 +191,31 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
           model.classification.feature_means,
         );
 
+        let probability = classification.probability;
+        let rawProbability: number | null = null;
+        let pIC50 = linearPIC50;
+        let ad = linearAd;
+        let engine: "tree" | "linear" = "linear";
+
+        if (tree) {
+          const treePrediction = await predictTree(tree, morganBytes, descriptorValues);
+          probability = treePrediction.probability;
+          rawProbability = treePrediction.rawProbability;
+          pIC50 = treePrediction.pIC50;
+          ad = treePrediction.ad;
+          engine = "tree";
+        }
+
         setResult({
           canonicalSmiles: mol.get_smiles(),
           svg: mol.get_svg(560, 380),
           rawDescriptors,
-          probability: classification.probability,
+          probability,
+          rawProbability,
           pIC50,
           ad,
           contributions,
+          engine,
         });
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : "Unable to run the QSAR model.");
@@ -168,7 +225,7 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
         setIsAnalyzing(false);
       }
     },
-    [rdkit, model, trainingFingerprints],
+    [rdkit, model, trainingFingerprints, tree],
   );
 
   React.useEffect(() => {
@@ -177,6 +234,7 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
       !rdkit ||
       !model ||
       !trainingFingerprints ||
+      treeLoading ||
       !initialSmiles ||
       didAutoRun.current
     ) {
@@ -185,10 +243,28 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
     didAutoRun.current = true;
     setInput(initialSmiles);
     void analyze(initialSmiles);
-  }, [rdkitStatus, rdkit, model, trainingFingerprints, initialSmiles, analyze]);
+  }, [rdkitStatus, rdkit, model, trainingFingerprints, treeLoading, initialSmiles, analyze]);
 
   const isReady = rdkitStatus === "ready" && Boolean(model) && Boolean(trainingFingerprints);
-  const decisionThreshold = model?.classification.decision_threshold ?? 0.5;
+  const decisionThreshold =
+    tree?.spec.classification.decision_threshold ??
+    model?.classification.decision_threshold ??
+    0.5;
+  const activeClassificationMetrics = tree
+    ? tree.spec.classification.metrics
+    : model?.classification.metrics.scaffold.test;
+  const activeRegressionMetrics = tree
+    ? tree.spec.regression.metrics
+    : model?.regression.metrics.scaffold.test;
+  const adCount = tree?.spec.applicability_domain.count ?? model?.applicability_domain.count ?? 0;
+  const adIn =
+    tree?.spec.applicability_domain.in_domain_threshold ??
+    model?.applicability_domain.in_domain_threshold ??
+    0;
+  const adOut =
+    tree?.spec.applicability_domain.out_domain_threshold ??
+    model?.applicability_domain.out_domain_threshold ??
+    0;
 
   return (
     <div className="space-y-6">
@@ -197,11 +273,15 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="gap-1.5 border-primary/20 bg-primary/5 text-primary">
               <Target className="size-3" />
-              QSAR baseline
+              {tree ? "QSAR tree model" : "QSAR baseline"}
             </Badge>
             <Badge variant="success" className="gap-1.5">
               <Check className="size-3" />
               Live
+            </Badge>
+            <Badge variant={tree ? "success" : "secondary"} className="gap-1.5 font-mono text-[10px]">
+              {tree ? <Cpu className="size-3" /> : <Activity className="size-3" />}
+              {tree ? "XGBoost + LightGBM ONNX" : "Linear baseline"}
             </Badge>
             <Badge variant="outline" className="font-mono text-[10px]">
               EGFR · CHEMBL203
@@ -211,16 +291,21 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
             QSAR Engine
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            A live baseline for EGFR pIC50 regression and active/inactive
-            classification. Logistic regression and ridge regression on Morgan
-            fingerprints plus RDKit descriptors, validated on a Murcko scaffold
-            split.
+            {tree
+              ? "Live XGBoost classifier and LightGBM regressor running locally through ONNX Runtime Web. Trained on Morgan fingerprints plus RDKit descriptors and validated on a Murcko scaffold split."
+              : "A live baseline for EGFR pIC50 regression and active/inactive classification. Logistic regression and ridge regression on Morgan fingerprints plus RDKit descriptors, validated on a Murcko scaffold split."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={isReady ? "success" : "warning"} className="gap-1.5">
             {isReady ? <Check className="size-3" /> : <Loader2 className="size-3 animate-spin" />}
-            {isReady ? "Model ready" : "Loading model"}
+            {isReady
+              ? tree
+                ? "Tree model ready"
+                : treeLoading
+                  ? "Linear fallback ready"
+                  : "Linear baseline ready"
+              : "Loading model"}
           </Badge>
           <Badge variant="warning" className="gap-1.5">
             <ShieldAlert className="size-3" />
@@ -266,11 +351,23 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
 
               {rdkitError && <InlineError message={rdkitError.message} />}
               {artifactError && <InlineError message={artifactError} />}
+              {treeError && (
+                <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[11px] text-muted-foreground">
+                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-500" />
+                  <span>{treeError} The linear baseline is used instead.</span>
+                </div>
+              )}
               {error && <InlineError message={error} />}
 
               {!isReady && !artifactError && (
                 <div className="rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
                   Loading the QSAR model and applicability-domain fingerprints…
+                </div>
+              )}
+              {isReady && treeLoading && (
+                <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+                  <Loader2 className="size-3.5 animate-spin text-primary" />
+                  Loading ONNX tree models and WASM runtime…
                 </div>
               )}
 
@@ -308,14 +405,18 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
             </CardHeader>
             <CardContent className="space-y-2 text-[11px] leading-relaxed text-muted-foreground">
               <p>
-                <span className="text-foreground">Model</span> — {model?.model.name ?? "EGFR QSAR baseline"}{" "}
-                <span className="font-mono">{model?.model.version ?? "0.1.0-baseline"}</span>
+                <span className="text-foreground">Model</span> —{" "}
+                {tree
+                  ? `${tree.spec.classification.name} + ${tree.spec.regression.name} (ONNX)`
+                  : `${model?.model.name ?? "EGFR QSAR baseline"} ${model?.model.version ?? "0.1.0-baseline"}`}
               </p>
               <p>
                 <span className="text-foreground">Training</span> —{" "}
-                {model ? formatNumber(model.classification.training.n_train) : "—"} molecules,
-                Morgan {model?.features.morgan.nBits ?? 2048} bits +{" "}
-                {model?.features.descriptors.length ?? 12} descriptors.
+                {tree
+                  ? `${formatNumber(tree.spec.classification.training.n_train)} classification / ${formatNumber(tree.spec.regression.training.n_train)} regression molecules`
+                  : `${model ? formatNumber(model.classification.training.n_train) : "—"} molecules`}
+                , Morgan {tree?.spec.features.morgan.nBits ?? model?.features.morgan.nBits ?? 2048} bits +{" "}
+                {tree?.spec.features.descriptors.length ?? model?.features.descriptors.length ?? 12} descriptors.
               </p>
               <p>
                 <span className="text-foreground">Split</span> — Murcko scaffold,
@@ -327,8 +428,9 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                 specificity with sensitivity ≥ 70%.
               </p>
               <p className="text-[10px] text-muted-foreground/70">
-                Baseline linear models. Tree ensembles and the full benchmark
-                remain scheduled for S5–S6.
+                {tree
+                  ? "XGBoost + LightGBM are live through ONNX Runtime Web. TreeSHAP and conformal prediction intervals remain Phase 4."
+                  : "Linear fallback active. The ONNX tree models are unavailable in this browser session."}
               </p>
             </CardContent>
           </Card>
@@ -343,13 +445,13 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                 </div>
                 <h3 className="mt-4 text-sm font-semibold">No prediction yet</h3>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  Enter a SMILES string or choose an example. The baseline returns
-                  a pIC50 estimate, an active probability, an applicability-domain
+                  Enter a SMILES string or choose an example. The model returns a
+                  pIC50 estimate, an active probability, an applicability-domain
                   flag and the features that drove the prediction.
                 </p>
                 <div className="mt-4 flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/70">
-                  <BarChart3 className="size-3" />
-                  Logistic + Ridge
+                  {tree ? <Cpu className="size-3" /> : <BarChart3 className="size-3" />}
+                  {tree ? "XGBoost + LightGBM" : "Logistic + Ridge"}
                   <span className="text-border">·</span>
                   <GitCompareArrows className="size-3" />
                   Scaffold-validated
@@ -364,7 +466,9 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                     <div>
                       <CardTitle className="text-sm">Prediction</CardTitle>
                       <CardDescription className="mt-1 font-mono text-[10px]">
-                        {model?.model.version} · {model?.model.split}
+                        {result.engine === "tree" && tree
+                          ? `${tree.spec.classification.name} + ${tree.spec.regression.name} · ONNX`
+                          : `${model?.model.version} · ${model?.model.split}`}
                       </CardDescription>
                     </div>
                     <Badge variant="warning" className="gap-1.5">
@@ -421,8 +525,7 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                     <CardTitle className="text-sm">Applicability domain</CardTitle>
                     <CardDescription>
                       Maximum Morgan Tanimoto similarity to the{" "}
-                      {formatNumber(model?.applicability_domain.count ?? 0)} training
-                      molecules.
+                      {formatNumber(adCount)} training molecules.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
@@ -437,13 +540,13 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                       <div className="rounded-lg border border-border/50 bg-background/30 px-2.5 py-2">
                         <p>In-domain ≥</p>
                         <p className="mt-0.5 font-mono text-foreground">
-                          {model?.applicability_domain.in_domain_threshold.toFixed(3)}
+                          {adIn.toFixed(3)}
                         </p>
                       </div>
                       <div className="rounded-lg border border-border/50 bg-background/30 px-2.5 py-2">
                         <p>Borderline ≥</p>
                         <p className="mt-0.5 font-mono text-foreground">
-                          {model?.applicability_domain.out_domain_threshold.toFixed(3)}
+                          {adOut.toFixed(3)}
                         </p>
                       </div>
                     </div>
@@ -459,26 +562,26 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                   <CardHeader className="pb-3">
                     <CardTitle className="text-sm">Scaffold test metrics</CardTitle>
                     <CardDescription>
-                      Measured on {model?.classification.metrics.scaffold.test.n ?? "—"} held-out
+                      Measured on {activeClassificationMetrics?.n ?? "—"} held-out
                       molecules with no scaffold overlap.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div className="grid grid-cols-2 gap-2">
-                      <SmallMetric label="ROC-AUC" value={model?.classification.metrics.scaffold.test.roc_auc} />
-                      <SmallMetric label="PR-AUC" value={model?.classification.metrics.scaffold.test.pr_auc} />
-                      <SmallMetric label="MCC" value={model?.classification.metrics.scaffold.test.mcc} />
-                      <SmallMetric label="Brier" value={model?.classification.metrics.scaffold.test.brier} />
-                      <SmallMetric label="Specificity" value={model?.classification.metrics.scaffold.test.specificity} />
-                      <SmallMetric label="F1" value={model?.classification.metrics.scaffold.test.f1} />
-                      <SmallMetric label="RMSE (pIC50)" value={model?.regression.metrics.scaffold.test.rmse} />
-                      <SmallMetric label="R²" value={model?.regression.metrics.scaffold.test.r2} />
+                      <SmallMetric label="ROC-AUC" value={activeClassificationMetrics?.roc_auc} />
+                      <SmallMetric label="PR-AUC" value={activeClassificationMetrics?.pr_auc} />
+                      <SmallMetric label="MCC" value={activeClassificationMetrics?.mcc} />
+                      <SmallMetric label="Brier" value={activeClassificationMetrics?.brier} />
+                      <SmallMetric label="Specificity" value={activeClassificationMetrics?.specificity} />
+                      <SmallMetric label="F1" value={activeClassificationMetrics?.f1} />
+                      <SmallMetric label="RMSE (pIC50)" value={activeRegressionMetrics?.rmse} />
+                      <SmallMetric label="R²" value={activeRegressionMetrics?.r2} />
                     </div>
                     <p className="rounded-md border border-amber-500/20 bg-amber-500/5 px-2.5 py-2 text-[10px] leading-relaxed text-muted-foreground">
                       Screening threshold {decisionThreshold.toFixed(2)}: test specificity{" "}
-                      {((model?.classification.metrics.scaffold.test.specificity ?? 0) * 100).toFixed(1)}%,
+                      {((activeClassificationMetrics?.specificity ?? 0) * 100).toFixed(1)}%,
                       recall{" "}
-                      {((model?.classification.metrics.scaffold.test.recall ?? 0) * 100).toFixed(1)}%.
+                      {((activeClassificationMetrics?.recall ?? 0) * 100).toFixed(1)}%.
                       The threshold trades false positives against missed actives;
                       use the calibrated probability with the applicability domain.
                     </p>
@@ -490,9 +593,9 @@ export function QsarExplorer({ initialSmiles }: { initialSmiles?: string }) {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm">Why this prediction?</CardTitle>
                   <CardDescription>
-                    Linear SHAP: coefficient × (feature value − training mean)
-                    for the classification model. Positive values push toward
-                    active; negative values push toward inactive.
+                    {result.engine === "tree"
+                      ? "TreeSHAP for the deployed tree model is scheduled for Phase 4. The contributions below come from the linear baseline as an interpretable surrogate: coefficient × (feature value − training mean)."
+                      : "Linear SHAP: coefficient × (feature value − training mean) for the classification model. Positive values push toward active; negative values push toward inactive."}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-6 lg:grid-cols-2">

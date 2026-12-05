@@ -44,12 +44,20 @@ deployments persist and can use a custom domain.
 |---|---|
 | `/` and app routes | Next.js App Router |
 | `/rdkit/RDKit_minimal.wasm` | RDKit.js WASM, copied by `postinstall` |
-| `/models/egfr/qsar_baseline.json` | Model coefficients, feature spec, metrics |
-| `/models/egfr/training_fingerprints.bin` | Applicability-domain fingerprints |
-| `/data/qsar_baseline_summary.json` | Benchmark summary for the UI |
+| `/models/egfr/qsar_baseline.json` | Linear fallback coefficients, feature spec, metrics |
+| `/models/egfr/training_fingerprints.bin` | Linear fallback applicability-domain fingerprints |
+| `/models/egfr/onnx/xgboost_classifier.onnx` | Deployed XGBoost classifier (342 KB) |
+| `/models/egfr/onnx/lightgbm_regressor.onnx` | Deployed LightGBM regressor (677 KB) |
+| `/models/egfr/onnx/qsar_tree_spec.json` | Tree feature scalers, calibration, metrics, AD |
+| `/models/egfr/onnx/tree_training_fingerprints.bin` | Tree applicability-domain fingerprints |
+| `/data/qsar_baseline_summary.json` | Linear baseline benchmark summary |
+| `/data/qsar_benchmark_summary.json` | Six-model QSAR benchmark summary |
+| `/ort/*` | ONNX Runtime Web WASM assets, copied by `postinstall` |
 
-The WASM binary is gitignored and recreated during `pnpm install` / Vercel
-build. `vercel.json` sets the WASM MIME type and immutable caching.
+The RDKit and ONNX Runtime WASM binaries are gitignored and recreated during
+`pnpm install` / Vercel build by the `postinstall` script. `vercel.json` sets
+the WASM MIME types and immutable caching. The two ONNX model files are small
+enough to ship as static assets; the 74 MB Random Forest artifact is not.
 
 ## Environment variables
 

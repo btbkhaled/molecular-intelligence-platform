@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "source": "ChEMBL_37",
+  "target": "CHEMBL203",
+  "endpoint": "IC50 -> pIC50",
+  "features": {
+    "morgan": {
+      "radius": 2,
+      "nBits": 2048,
+      "bitOrder": "lsb"
+    },
+    "descriptors": [
+      {
+        "key": "amw",
+        "label": "Molecular weight",
+        "unit": "Da",
+        "digits": 1
+      },
+      {
+        "key": "CrippenClogP",
+        "label": "cLogP",
+        "unit": "",
+        "digits": 2
+      },
+      {
+        "key": "tpsa",
+        "label": "TPSA",
+        "unit": "\u00c5\u00b2",
+        "digits": 1
+      },
+      {
+        "key": "lipinskiHBD",
+        "label": "H-bond donors",
+        "unit": "",
+        "digits": 0
+      },
+      {
+        "key": "lipinskiHBA",
+        "label": "H-bond acceptors",
+        "unit": "",
+        "digits": 0
+      },
+      {
+        "key": "NumRotatableBonds",
+        "label": "Rotatable bonds",
+        "unit": "",
+        "digits": 0
+      },
+      {
+        "key": "NumRings",
+        "label": "Rings",
+        "unit": "",
+        "digits": 0
+      },
+      {
+        "key": "NumAromaticRings",
+        "label": "Aromatic rings",
+        "unit": "",
+        "digits": 0
+      },
+      {
+        "key": "FractionCSP3",
+        "label": "Fraction Csp3",
+        "unit": "",
+        "digits": 3
+      },
+      {
+        "key": "NumHeteroatoms",
+        "label": "Heteroatoms",
+        "unit": "",
+        "digits": 0
+      },
+      {
+        "key": "NumHeavyAtoms",
+        "label": "Heavy atoms",
+        "unit": "",
+        "digits": 0
+      },
+      {
+        "key": "labuteASA",
+        "label": "Labute ASA",
+        "unit": "\u00c5\u00b2",
+        "digits": 1
+      }
+    ]
+  },
+  "classification": {
+    "name": "XGBoost",
+    "onnx": "/models/egfr/onnx/xgboost_classifier.onnx",
+    "scaler": {
+      "mean": [
+        492.5013212943425,
+        4.629654033306253,
+        99.33687855402054,
+        2.4189683184402924,
+        7.291226645004062,
+        7.087936636880585,
+        4.556051990251828,
+        3.581640942323314,
+        0.24201348394524047,
+        9.649878147847279,
+        34.70857026807474,
+        204.53659168113825
+      ],
+      "scale": [
+        119.9378603660186,
+        1.4518092256996702,
+        29.75816198109296,
+        1.2196492716632648,
+        2.2128961155760583,
+        3.1471146326458435,
+        1.291691380634234,
+        0.8724714354076857,
+        0.12520076411642017,
+        2.8402636978013085,
+        8.545415518746623,
+        49.82916598424849
+      ]
+    },
+    "calibration": {
+      "a": 3.0052833557128906,
+      "b": -0.8146517276763916
+    },
+    "decision_threshold": 0.845928430557251,
+    "metrics": {
+      "n": 669,
+      "threshold": 0.845928430557251,
+      "prevalence": 0.8161434977578476,
+      "roc_auc": 0.9372003335417969,
+      "pr_auc": 0.9853868380720804,
+      "mcc": 0.6351825016654942,
+      "f1": 0.8975124378109453,
+      "precision": 0.9825708061002179,
+      "recall": 0.826007326007326,
+      "specificity": 0.9349593495934959,
+      "brier": 0.0919501855969429,
+      "ece": 0.10059979682724213,
+      "confusion_matrix": {
+        "tn": 115,
+        "fp": 8,
+        "fn": 95,
+        "tp": 451
+      },
+      "decision_threshold": 0.845928430557251,
+      "validation_sensitivity": 0.7033248081841432,
+      "validation_specificity": 0.6385542168674698
+    },
+    "training": {
+      "n_train": 4924,
+      "n_val": 474,
+      "n_test": 669
+    }
+  },
+  "regression": {
+    "name": "LightGBM",
+    "onnx": "/models/egfr/onnx/lightgbm_regressor.onnx",
+    "scaler": {
+      "mean": [
+        489.09315556795707,
+        4.614483300073908,
+        99.14345343680637,
+        2.391352549889135,
+        7.220066518847006,
+        7.065225424981523,
+        4.503141167775314,
+        3.5729859571322984,
+        0.23577211533332543,
+        9.571877309682188,
+        34.458425720620845,
+        202.99439322442578
+      ],
+      "scale": [
+        120.16516467958654,
+        1.452583383000811,
+        30.41076160730695,
+        1.2090380338751439,
+        2.224091233235956,
+        3.18103603963758,
+        1.3007578239277542,
+        0.8794872845950478,
+        0.12562115621953487,
+        2.882428855350851,
+        8.572606789901641,
+        49.903792364098955
+      ]
+    },
+    "metrics": {
+      "n": 506,
+      "mae": 0.679341741224375,
+      "rmse": 0.91680992163676,
+      "r2": 0.5179711776419469,
+      "pearson": 0.7226086949556173,
+      "spearman": 0.7289507438382039
+    },
+    "training": {
+      "n_train": 5412,
+      "n_test": 506
+    }
+  },
+  "applicability_domain": {
+    "method": "max_morgan_tanimoto",
+    "sample_size": 500,
+    "in_domain_threshold": 0.5503844618797302,
+    "out_domain_threshold": 0.2857142984867096,
+    "median_max_similarity": 0.8357186317443848,
+    "training_fingerprints": "/models/egfr/onnx/tree_training_fingerprints.bin",
+    "count": 6172,
+    "n_bits": 2048
+  }
+}

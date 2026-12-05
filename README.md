@@ -40,8 +40,8 @@ molecules**, **2,432 Murcko scaffolds**, **807 assays** and **643 documents**.
 | **Similarity Search** | Live | Morgan 2048 fingerprints, Tanimoto ranking over the 6,557-molecule EGFR audit library |
 | **Library Import** | Live | CSV/SDF/SMI batch validation, largest-fragment log, CSV export |
 | **Scientific protocol** | Live | Endpoint definition, splits, metrics, applicability domain, limitations |
-| **Benchmark Center** | Live partial | Real dataset audit + measured baseline; full benchmark pending S5 |
-| **QSAR Engine** | Live baseline | EGFR pIC50 regression + active probability; logistic + ridge, scaffold-validated |
+| **Benchmark Center** | Live | S1 audit + six-model QSAR benchmark; ADMET pending |
+| **QSAR Engine** | Live tree model | XGBoost classifier + LightGBM regressor via ONNX Runtime Web; linear fallback |
 | **ADMET Engine** | In progress | TDC endpoint audit, endpoint-specific models planned |
 | **Explainability** | Live (linear) | Exact linear SHAP, global descriptor/bit importance; local contributions in QSAR |
 | **Candidate Ranking** | Planned | Configurable multi-criteria prioritization |
@@ -79,17 +79,31 @@ Artifacts are written to `research/artifacts/audit/egfr/`.
 
 ---
 
-## Live QSAR baseline
+## Deployed QSAR models
 
-The TypeScript inference path is live. A Python baseline was trained and
-exported to a JSON artifact consumed by the browser:
+The primary live models are now **XGBoost (classification)** and **LightGBM
+(regression)**, exported to ONNX and running locally through ONNX Runtime Web:
 
-- **Classification:** logistic regression on Morgan 2048 bits + 12 RDKit
-  descriptors, balanced class weights, Platt calibration.
-- **Regression:** ridge regression on the same features.
-- **Split:** Murcko scaffold 80/10/10 (primary), random split reported
-  separately.
-- **Preprocessing:** descriptor scalers fitted on the training split only.
+- **ONNX classifier:** 342 KB, parity max |Δ| = 2.4e-7 vs Python.
+- **ONNX regressor:** 677 KB, parity max |Δ| = 0.027 pIC50.
+- **Features:** Morgan 2048 bits + 12 RDKit descriptors, scalers fitted on the
+  training split only.
+- **Split:** Murcko scaffold 80/10/10 with six approved drugs held out.
+- **Decision threshold:** 0.86, selected on validation with sensitivity ≥ 70%.
+
+| Task | Metric | Scaffold test |
+|---|---|---:|
+| Classification | ROC-AUC | 0.937 |
+| Classification | PR-AUC | 0.985 |
+| Classification | MCC | 0.635 |
+| Classification | Recall / specificity | 0.826 / 0.935 |
+| Classification | Brier | 0.092 |
+| Regression | MAE / RMSE (pIC50) | 0.679 / 0.917 |
+| Regression | R² / Spearman | 0.518 / 0.729 |
+
+The **linear baseline remains live as a fallback** and as an interpretable
+surrogate for local explanations. It uses logistic regression + ridge on the
+same features:
 
 | Task | Metric | Scaffold test |
 |---|---|---:|
@@ -101,14 +115,37 @@ exported to a JSON artifact consumed by the browser:
 | Regression | MAE / RMSE (pIC50) | 0.723 / 0.978 |
 | Regression | R² / Spearman | 0.451 / 0.706 |
 
-These are **baseline** numbers, not the final S5 benchmark. They validate the
-end-to-end path: Python training → exported coefficients → RDKit.js features →
-TypeScript inference → applicability domain. At the default 0.5 threshold the
-model was poorly specific (17.1%); the deployed screening threshold is 0.82,
-selected on validation as the highest specificity with sensitivity ≥ 70%. The
-calibrated probability and the applicability domain must be read together.
+Read the baseline model card: [`docs/model_cards/qsar_baseline_egfr.md`](docs/model_cards/qsar_baseline_egfr.md).
 
-Read the model card: [`docs/model_cards/qsar_baseline_egfr.md`](docs/model_cards/qsar_baseline_egfr.md).
+---
+
+## QSAR benchmark v1
+
+Six models were trained on identical features and splits: Dummy, logistic
+regression / ridge, Random Forest, XGBoost, LightGBM and MLP. The scaffold split
+is the primary estimate; the random split is an optimism check.
+
+| Task | Best scaffold model | Scaffold | Random |
+|---|---|---:|---:|
+| Classification MCC | XGBoost | 0.635 | 0.515 |
+| Classification ROC-AUC | XGBoost | 0.937 | 0.942 |
+| Regression RMSE (pIC50) | Random Forest | 0.901 | 0.694 |
+| Regression R² | Random Forest | 0.535 | 0.725 |
+
+Key findings:
+
+- **XGBoost** is the best scaffold classifier (MCC 0.635, ROC-AUC 0.937).
+- **Random Forest** is the best scaffold regressor (MAE 0.650, RMSE 0.901, R² 0.535).
+- Random-split regression R² (0.725) is much higher than scaffold R² (0.535):
+  the random split is optimistic, as expected.
+- Six approved EGFR inhibitors are held out from all splits. The best regressor
+  is close for gefitinib and osimertinib, but strongly under-predicts
+  Mobocertinib (observed pIC50 10.65) — a documented external failure mode.
+- **XGBoost + LightGBM are deployed** via ONNX Runtime Web. Random Forest is the
+  best scaffold regressor, but its ONNX artifact is 74 MB, so it is not
+  browser-deployed.
+
+Read the full benchmark card: [`docs/model_cards/qsar_benchmark_v1.md`](docs/model_cards/qsar_benchmark_v1.md).
 
 Reproduce:
 
@@ -116,6 +153,7 @@ Reproduce:
 cd research
 uv sync --extra ml
 uv run python scripts/train_qsar_baseline.py
+uv run python scripts/train_qsar_benchmark.py
 ```
 
 ---
@@ -273,8 +311,8 @@ public/                  # WASM, demo data, model artifacts
 | S2 | Next | ChEMBL ingestion + dataset v1 |
 | S3 | Planned | Standardization + deduplication |
 | S4 | Planned | Descriptors, fingerprints, similarity engine |
-| S5 | Baseline live | Full QSAR classification + regression benchmark |
-| S6 | Planned | External validation + model cards |
+| S5 | Done | Six-model QSAR benchmark v1 |
+| S6 | Done | External drug holdout + benchmark model card |
 | S7–S8 | Planned | ADMET endpoints |
 | S9 | Linear SHAP live | TreeSHAP, bit→substructure mapping, uncertainty |
 | S10 | Planned | Candidate ranking |
@@ -299,12 +337,14 @@ are deliberately out of scope for V1.
   deployed screening threshold of 0.82 gives 75.3% recall and 91.1%
   specificity on the scaffold test set.
 - The external test set contains six approved drugs; it is a case study, not a
-  precise estimate of prospective performance.
+  precise estimate of prospective performance. Mobocertinib (pIC50 10.65) is
+  strongly under-predicted by every ligand-based model.
 - ADMET models are not yet trained; no ADMET result is displayed.
-- The live QSAR model is a linear baseline; tree ensembles, graph models and a
-  fuller calibration study remain scheduled for S5–S6.
-- Explainability is exact for the linear baseline but does not yet include
-  TreeSHAP or fingerprint-bit-to-substructure mapping.
+- XGBoost + LightGBM are deployed through ONNX. Random Forest is benchmarked but
+  its 74 MB ONNX artifact is not browser-friendly. Graph models remain v2 work.
+- Local explanations currently use the linear baseline as a surrogate for the
+  tree model. TreeSHAP and fingerprint-bit-to-substructure mapping are Phase 4
+  work.
 - The platform is not a medical device and must not be used for clinical
   decisions.
 

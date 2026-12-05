@@ -110,6 +110,32 @@ This is a **baseline**, not the final S5 benchmark. It exists to prove that the
 exported feature specification and ONNX/JSON inference path are coherent before
 adding tree ensembles and graph models.
 
+## Full QSAR benchmark v1
+
+```bash
+uv sync --extra ml
+uv run python scripts/train_qsar_benchmark.py
+```
+
+Six models (Dummy, logistic/ridge, Random Forest, XGBoost, LightGBM, MLP) are
+trained on random and Murcko scaffold splits, with six approved EGFR inhibitors
+held out as an external case study. Outputs:
+
+```text
+reports/benchmarks/qsar_benchmark_v1.json
+public/data/qsar_benchmark_summary.json
+docs/model_cards/qsar_benchmark_v1.md
+```
+
+The live app uses XGBoost + LightGBM through ONNX Runtime Web. Export and
+parity check:
+
+```bash
+uv run python scripts/export_qsar_onnx.py
+```
+
+The 74 MB Random Forest ONNX artifact is intentionally not deployed.
+
 ## Scientific rules
 
 - The audit is read-only with respect to ChEMBL; no structures are edited.

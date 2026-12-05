@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     "research/.venv/**",
     "research/artifacts/**",
     "public/models/**",
+    "public/ort/**",
     "public/rdkit/**",
     "data/**",
     "reports/**",

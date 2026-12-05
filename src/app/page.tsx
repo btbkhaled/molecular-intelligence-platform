@@ -118,9 +118,9 @@ const statusRows = [
   },
   {
     module: "QSAR Engine",
-    status: "Live baseline",
+    status: "Live tree model",
     variant: "success" as const,
-    evidence: "Logistic + Ridge · scaffold test · full benchmark pending S5",
+    evidence: "XGBoost + LightGBM ONNX · scaffold test · linear fallback",
   },
   {
     module: "ADMET Engine",

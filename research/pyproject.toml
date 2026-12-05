@@ -22,6 +22,7 @@ ml = [
   "shap>=0.46",
   "optuna>=4.0",
   "onnx>=1.17",
+  "onnxruntime>=1.20",
   "skl2onnx>=1.17",
   "onnxmltools>=1.12",
   "umap-learn>=0.5",
