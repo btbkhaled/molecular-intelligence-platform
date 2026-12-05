@@ -1,0 +1,68 @@
+{
+  "dataset": "egfr_qsar_v1",
+  "generated_at": "2026-12-05T03:21:49.222917+00:00",
+  "source": {
+    "database": "ChEMBL",
+    "version": "ChEMBL_37",
+    "release_date": "2026-05-01",
+    "retrieved_at": "2026-12-04T19:27:12.568256+00:00",
+    "target": "CHEMBL203",
+    "target_name": "Epidermal growth factor receptor",
+    "endpoint": "IC50 -> pIC50"
+  },
+  "counts": {
+    "rows": 6557,
+    "unique_inchi_keys": 6557,
+    "scaffold_groups": 2432,
+    "activity_bands": {
+      "active": 5073,
+      "inactive": 1000,
+      "intermediate": 484
+    },
+    "pchembl_median": 7.14,
+    "pchembl_min": 4.0,
+    "pchembl_max": 11.0
+  },
+  "filters": {
+    "pchembl_value": "not null",
+    "standard_type": "IC50",
+    "standard_flag": 1,
+    "standard_relation": "=",
+    "assay_type": "B",
+    "assay_variant_mutation": "null",
+    "potential_duplicate": 0,
+    "data_validity_comment": "null",
+    "bao_label": "single protein format",
+    "assay_confidence_score": ">= 8"
+  },
+  "artifact": {
+    "path": "research/artifacts/datasets/egfr_v1.parquet",
+    "sha256": "ac11dd0c7a54249b8dfcf262a6efaa781e767a8534d618107fd2f0418849b654",
+    "bytes": 611374
+  },
+  "source_artifact": {
+    "path": "research/artifacts/audit/egfr/molecules.csv",
+    "sha256": "baf997b92130d9e6029a487d8163a80702e31e322802eb6c571800ccb3a89d7d"
+  },
+  "splits": {
+    "baseline": {
+      "method": "Murcko scaffold",
+      "seed": 42,
+      "scope": "classification subset (active >= 6.0, inactive <= 5.5)",
+      "n_train": 4929,
+      "n_val": 474,
+      "n_test": 670,
+      "active_train": 4135,
+      "active_val": 391,
+      "active_test": 547
+    },
+    "full_benchmark": "Frozen in Phase 2 as a molecule-level split file; the baseline split above documents the current QSAR artifact."
+  },
+  "license": "ChEMBL data: CC BY-SA 4.0",
+  "notes": [
+    "Parent InChIKey deduplication performed in the S1 audit.",
+    "pIC50 values are medians across retained measurements.",
+    "Activity bands: active >= 6.0, inactive <= 5.5, intermediate between.",
+    "No tautomer or charge standardization in this dataset version."
+  ]
+}

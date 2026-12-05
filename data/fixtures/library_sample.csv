@@ -1,0 +1,5 @@
+name,smiles
+Gefitinib,COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1
+Sodium acetate,CC(=O)[O-].[Na+]
+Invalid SMILES,not_a_smiles
+Caffeine,CN1C=NC2=C1C(=O)N(C(=O)N2C)C

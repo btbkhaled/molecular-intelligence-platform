@@ -1,0 +1,12 @@
+{
+  "source": "ChEMBL_37",
+  "method": "UMAP",
+  "params": {
+    "n_neighbors": 30,
+    "min_dist": 0.2,
+    "metric": "jaccard",
+    "random_state": 42
+  },
+  "count": 6557,
+  "bytes": 543653
+}

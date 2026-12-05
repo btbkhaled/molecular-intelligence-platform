@@ -1,0 +1,13 @@
+{
+  "source": "ChEMBL_37",
+  "count": 6557,
+  "nBits": 2048,
+  "radius": 2,
+  "activity_counts": {
+    "active": 5073,
+    "inactive": 1000,
+    "intermediate": 484
+  },
+  "json_bytes": 1814372,
+  "binary_bytes": 1678592
+}

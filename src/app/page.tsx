@@ -108,7 +108,13 @@ const statusRows = [
     module: "Similarity Search",
     status: "Live",
     variant: "success" as const,
-    evidence: "Morgan fingerprints · Tanimoto · demo library",
+    evidence: "Morgan fingerprints · Tanimoto · 6,557 molecules",
+  },
+  {
+    module: "Library Import",
+    status: "Live",
+    variant: "success" as const,
+    evidence: "CSV/SDF · largest-fragment log · CSV export",
   },
   {
     module: "QSAR Engine",

@@ -24,6 +24,7 @@ ml = [
   "onnx>=1.17",
   "skl2onnx>=1.17",
   "onnxmltools>=1.12",
+  "umap-learn>=0.5",
 ]
 dev = ["pytest>=8", "ruff>=0.7"]
 

@@ -5,7 +5,7 @@ import { SimilarityExplorer } from "@/components/similarity/similarity-explorer"
 export const metadata: Metadata = {
   title: "Similarity Search",
   description:
-    "Rank a curated molecular library by Morgan fingerprint Tanimoto similarity.",
+    "Search the 6,557-molecule EGFR audit library by Morgan fingerprint Tanimoto similarity.",
 };
 
 export default async function SimilarityPage({

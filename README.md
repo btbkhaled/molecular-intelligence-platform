@@ -37,9 +37,10 @@ molecules**, **2,432 Murcko scaffolds**, **807 assays** and **643 documents**.
 | Module | Status | What it does |
 |---|---|---|
 | **Molecule Explorer** | Live | SMILES validation, 2D depiction, RDKit descriptors, Lipinski/Veber checks, JSON export |
-| **Similarity Search** | Live | Morgan 2048 fingerprints, Tanimoto ranking, structural neighbours in a demo library |
+| **Similarity Search** | Live | Morgan 2048 fingerprints, Tanimoto ranking over the 6,557-molecule EGFR audit library |
+| **Library Import** | Live | CSV/SDF/SMI batch validation, largest-fragment log, CSV export |
 | **Scientific protocol** | Live | Endpoint definition, splits, metrics, applicability domain, limitations |
-| **Benchmark Center** | Scaffolded | Real dataset audit; model metrics appear only after the S5 gate |
+| **Benchmark Center** | Live partial | Real dataset audit + measured baseline; full benchmark pending S5 |
 | **QSAR Engine** | Live baseline | EGFR pIC50 regression + active probability; logistic + ridge, scaffold-validated |
 | **ADMET Engine** | In progress | TDC endpoint audit, endpoint-specific models planned |
 | **Explainability** | Live (linear) | Exact linear SHAP, global descriptor/bit importance; local contributions in QSAR |

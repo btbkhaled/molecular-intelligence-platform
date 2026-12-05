@@ -6,6 +6,7 @@ import {
   FileText,
   FlaskConical,
   GitCompareArrows,
+  Layers,
   Target,
   Trophy,
 } from "lucide-react";
@@ -39,6 +40,13 @@ export const navSections: NavSection[] = [
         href: "/similarity",
         icon: GitCompareArrows,
         description: "Tanimoto nearest neighbours and chemical space.",
+        status: "ready",
+      },
+      {
+        label: "Library Import",
+        href: "/library",
+        icon: Layers,
+        description: "Batch CSV/SDF validation and standardization log.",
         status: "ready",
       },
     ],

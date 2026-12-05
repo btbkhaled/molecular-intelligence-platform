@@ -13,6 +13,7 @@ import {
   FlaskConical,
   GitCompareArrows,
   Info,
+  Layers,
   Loader2,
   Sparkles,
   Target,
@@ -191,7 +192,13 @@ export function MoleculeExplorer({ initialSmiles }: { initialSmiles?: string }) 
             structure is not uploaded.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/library">
+              <Layers className="size-3.5" />
+              Library import
+            </Link>
+          </Button>
           <Badge variant={status === "ready" ? "success" : status === "error" ? "danger" : "warning"}>
             {status === "ready" ? "RDKit ready" : status === "error" ? "RDKit error" : "Loading RDKit"}
           </Badge>
